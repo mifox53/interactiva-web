@@ -1,12 +1,15 @@
 ---
-// Artie, la mascota de la emisora. Saluda una vez al día (tarjeta con botón para escuchar)
-// y después queda pequeñito en la esquina; al tocarlo vuelve a saludar.
+// Artie, la mascota y asistente de la emisora.
+// - Saluda una vez al día (tarjeta con "Escuchar en vivo" y "Pregúntame").
+// - Después queda pequeñito en la esquina; al tocarlo abre el chat.
+// - El chat responde con los datos de la página (/artie.json) usando las reglas de src/lib/artie.js.
+//   Lo que no sabe lo manda al WhatsApp de la emisora con la pregunta ya escrita.
 // Todo se cambia en src/datos/sitio.json -> mascota (activo: false lo quita).
 import sitio from '../datos/sitio.json';
 const m = sitio.mascota;
 ---
 {m?.activo && m.imagen && (
-  <div class="mascota" data-mascota data-segundos={m.segundos ?? 2} data-estado="oculto" hidden>
+  <div class="mascota" data-mascota data-segundos={m.segundos ?? 2} data-estado="oculto" data-wa={sitio.whatsapp} hidden>
     <div class="masc-globo" role="dialog" aria-label={`${m.nombre} te da la bienvenida`}>
       <button class="masc-cerrar" type="button" aria-label="Cerrar" data-masc-cerrar>×</button>
       <img class="masc-foto" src={m.imagen} alt={m.nombre} width="92" height="92" />
@@ -15,58 +18,209 @@ const m = sitio.mascota;
         <p>Bienvenido a {sitio.nombre}. {m.texto}</p>
         <div class="masc-acc">
           <button class="btn lleno" type="button" data-masc-play>▶ Escuchar en vivo</button>
-          <a class="masc-link" href="/artistas/">Ver artistas →</a>
+          <button class="btn" type="button" data-masc-chat>💬 Pregúntame</button>
         </div>
       </div>
     </div>
-    <button class="masc-mini" type="button" data-masc-abrir aria-label={`Abrir el saludo de ${m.nombre}`} title={m.nombre}>
-      <img src={m.imagen} alt="" width="58" height="58" />
-    </button>
+
+    <div class="chat" role="dialog" aria-label={`Chat con ${m.nombre}`}>
+      <div class="chat-cab">
+        <img src={m.imagen} alt="" width="40" height="40" />
+        <div><strong>{m.nombre}</strong><small>Asistente de {sitio.nombre}</small></div>
+        <button class="masc-cerrar" type="button" aria-label="Cerrar el chat" data-chat-cerrar>×</button>
+      </div>
+      <div class="chat-msgs" data-chat-msgs aria-live="polite"></div>
+      <form class="chat-form" data-chat-form>
+        <input type="text" name="q" maxlength="200" autocomplete="off" placeholder="Escribe tu pregunta…" aria-label={`Pregúntale a ${m.nombre}`} />
+        <button type="submit" aria-label="Enviar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20.5 21 12 3 3.5 3 10l12 2-12 2z" /></svg></button>
+      </form>
+    </div>
+
+    <div class="masc-esquina">
+      <span class="masc-pista" aria-hidden="true">¿Te ayudo? 💬</span>
+      <button class="masc-mini" type="button" data-masc-abrir aria-label={`Abrir el chat de ${m.nombre}`} title={`Pregúntale a ${m.nombre}`}>
+        <img src={m.imagen} alt="" width="58" height="58" />
+      </button>
+    </div>
   </div>
 )}
 
-<script is:inline>
-(() => {
-  const el = document.querySelector('[data-mascota]');
-  if (!el) return;
-  const dock = document.getElementById('en-vivo');
-  // Se ubica justo encima de la barra de la radio, mida lo que mida (PC o celular)
-  const ajustar = () => el.style.setProperty('--dock', `${dock ? dock.offsetHeight : 0}px`);
-  ajustar();
-  addEventListener('resize', ajustar);
+<script>
+  import { responder, MENU } from '../lib/artie.js';
 
-  const hoy = new Date().toISOString().slice(0, 10);
-  let visto = null;
-  try { visto = localStorage.getItem('mascota-saludo'); } catch (e) {}
-  const estado = (s) => { el.dataset.estado = s; };
-  el.hidden = false;
-  if (visto === hoy) {
-    estado('mini');
-  } else {
-    setTimeout(() => {
+  const el = document.querySelector<HTMLElement>('[data-mascota]');
+  if (el) {
+    const dock = document.getElementById('en-vivo');
+    const msgs = el.querySelector<HTMLElement>('[data-chat-msgs]')!;
+    const form = el.querySelector<HTMLFormElement>('[data-chat-form]')!;
+    const input = form.querySelector<HTMLInputElement>('input')!;
+
+    // Se ubica justo encima de la barra de la radio, mida lo que mida (PC o celular)
+    const ajustar = () => el.style.setProperty('--dock', `${dock ? dock.offsetHeight : 0}px`);
+    ajustar();
+    addEventListener('resize', ajustar);
+
+    const estado = (s: string) => {
+      el.dataset.estado = s;
+      if (s === 'mini') { el.classList.add('pista'); setTimeout(() => el.classList.remove('pista'), 6000); }
+      if (s === 'chat') { iniciarChat(); if (matchMedia('(min-width:601px)').matches) input.focus(); }
+    };
+
+    // Saludo: una vez al día por visitante
+    const hoy = new Date().toISOString().slice(0, 10);
+    let visto = null;
+    try { visto = localStorage.getItem('mascota-saludo'); } catch (e) {}
+    el.hidden = false;
+    if (visto === hoy) estado('mini');
+    else setTimeout(() => {
+      if (el.dataset.estado !== 'oculto') return;
       estado('abierto');
       try { localStorage.setItem('mascota-saludo', hoy); } catch (e) {}
-    }, (+el.dataset.segundos || 2) * 1000);
-  }
+    }, (+(el.dataset.segundos ?? 2) || 2) * 1000);
 
-  el.querySelector('[data-masc-cerrar]').addEventListener('click', () => estado('mini'));
-  el.querySelector('[data-masc-abrir]').addEventListener('click', () => estado('abierto'));
-  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && el.dataset.estado === 'abierto') estado('mini'); });
-  // "Escuchar en vivo" usa el mismo botón de la barra de la radio (si ya está sonando, no lo pausa)
-  el.querySelector('[data-masc-play]').addEventListener('click', () => {
-    const modo = dock?.dataset.modo;
-    if (modo !== 'sonando' && modo !== 'cargando') dock?.querySelector('.dock-play')?.click();
-    estado('mini');
-  });
-})();
+    // "Escuchar en vivo" usa el mismo botón de la barra de la radio (si ya está sonando, no lo pausa)
+    const tocarRadio = () => {
+      const modo = dock?.dataset.modo;
+      if (modo !== 'sonando' && modo !== 'cargando') dock?.querySelector<HTMLButtonElement>('.dock-play')?.click();
+    };
+
+    el.querySelector('[data-masc-cerrar]')!.addEventListener('click', () => estado('mini'));
+    el.querySelector('[data-chat-cerrar]')!.addEventListener('click', () => estado('mini'));
+    el.querySelector('[data-masc-abrir]')!.addEventListener('click', () => estado('chat'));
+    el.querySelector('[data-masc-chat]')!.addEventListener('click', () => estado('chat'));
+    el.querySelector('[data-masc-play]')!.addEventListener('click', () => { tocarRadio(); estado('mini'); });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && ['abierto', 'chat'].includes(el.dataset.estado ?? '')) estado('mini');
+    });
+
+    // ---------- Chat ----------
+    let datos: Promise<any> | null = null;
+    const cargar = () => (datos ??= fetch('/artie.json').then((r) => { if (!r.ok) throw new Error(); return r.json(); }));
+    let iniciado = false;
+
+    const crear = (tag: string, clase = '', texto = '') => {
+      const n = document.createElement(tag);
+      if (clase) n.className = clase;
+      if (texto) n.textContent = texto;
+      return n;
+    };
+    const bajar = () => { msgs.scrollTop = msgs.scrollHeight; };
+
+    function enlace(e: any) {
+      if (e.accion === 'play') {
+        const b = crear('button', 'chat-btn', e.texto) as HTMLButtonElement;
+        b.type = 'button';
+        b.addEventListener('click', tocarRadio);
+        return b;
+      }
+      const a = crear('a', 'chat-btn', e.texto) as HTMLAnchorElement;
+      a.href = e.href;
+      if (e.externo) { a.target = '_blank'; a.rel = 'noopener'; }
+      return a;
+    }
+
+    function pintar(r: any) {
+      const b = crear('div', 'msg msg-artie');
+      b.append(crear('p', '', r.texto));
+      if (r.tarjetas?.length) {
+        const ul = crear('ul', 'chat-tarjetas');
+        for (const t of r.tarjetas) {
+          const li = crear('li');
+          const a = crear('a', 'chat-tarjeta') as HTMLAnchorElement;
+          a.href = t.href;
+          if (t.externo) { a.target = '_blank'; a.rel = 'noopener sponsored'; }
+          a.append(crear('strong', '', t.titulo));
+          if (t.sub) a.append(crear('small', '', t.sub));
+          li.append(a);
+          if (t.extra) {
+            const x = crear('a', 'chat-extra', t.extra.texto) as HTMLAnchorElement;
+            x.href = t.extra.href; x.target = '_blank'; x.rel = 'noopener';
+            li.append(x);
+          }
+          ul.append(li);
+        }
+        b.append(ul);
+      }
+      if (r.enlaces?.length) {
+        const caja = crear('div', 'chat-enlaces');
+        r.enlaces.forEach((e: any) => caja.append(enlace(e)));
+        b.append(caja);
+      }
+      msgs.append(b);
+      if (r.chips?.length) chips(r.chips);
+      bajar();
+    }
+
+    function chips(lista: string[]) {
+      msgs.querySelectorAll('.chat-chips').forEach((c) => c.remove());
+      const caja = crear('div', 'chat-chips');
+      for (const c of lista) {
+        const b = crear('button', '', c) as HTMLButtonElement;
+        b.type = 'button';
+        b.addEventListener('click', () => preguntar(c));
+        caja.append(b);
+      }
+      msgs.append(caja);
+    }
+
+    async function preguntar(texto: string) {
+      texto = texto.trim();
+      if (!texto) return;
+      msgs.querySelectorAll('.chat-chips').forEach((c) => c.remove());
+      msgs.append(crear('div', 'msg msg-tu', texto));
+      const escribiendo = crear('div', 'msg msg-artie escribiendo');
+      escribiendo.innerHTML = '<span></span><span></span><span></span>';
+      msgs.append(escribiendo);
+      bajar();
+      let r;
+      try {
+        const [d] = await Promise.all([cargar(), new Promise((ok) => setTimeout(ok, 450))]);
+        r = responder(texto, d);
+      } catch (e) {
+        datos = null;
+        r = {
+          tipo: 'error',
+          texto: 'Uy, no pude cargar mis datos 😅 Escríbele a la emisora por WhatsApp:',
+          enlaces: [{ texto: 'Escribir por WhatsApp', href: `https://wa.me/${el!.dataset.wa}`, externo: true }],
+        };
+      }
+      escribiendo.remove();
+      pintar(r);
+      // Para la analítica: solo el tipo de respuesta, nunca el texto de la persona
+      document.dispatchEvent(new CustomEvent('artie:respuesta', { detail: r.tipo }));
+    }
+
+    function iniciarChat() {
+      cargar().catch(() => {});
+      if (iniciado) return;
+      iniciado = true;
+      pintar({ texto: '¡Hola! Soy Artie 🎧 Pregúntame por un artista, la programación, cómo anunciarte o cómo mandar un saludo.', chips: MENU });
+    }
+
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const t = input.value;
+      input.value = '';
+      preguntar(t);
+    });
+
+    // En celular, al ir a otra parte de la página el chat se recoge para dejar ver
+    msgs.addEventListener('click', (e) => {
+      const a = (e.target as HTMLElement).closest('a');
+      if (a && !a.target && matchMedia('(max-width:600px)').matches) estado('mini');
+    });
+  }
 </script>
 
-<style>
+<!-- Global: el chat crea sus burbujas desde el código, y los estilos con alcance no les llegarían -->
+<style is:global>
   .mascota{position:fixed;right:16px;bottom:calc(var(--dock,72px) + 14px);z-index:45;display:flex;flex-direction:column;align-items:flex-end}
-  .masc-globo,.masc-mini{display:none}
+  .masc-globo,.chat,.masc-esquina{display:none}
   .mascota[data-estado="abierto"] .masc-globo{display:grid}
-  .mascota[data-estado="mini"] .masc-mini{display:block}
+  .mascota[data-estado="chat"] .chat{display:flex}
+  .mascota[data-estado="mini"] .masc-esquina{display:flex}
 
+  /* ---- Tarjeta de bienvenida ---- */
   .masc-globo{position:relative;grid-template-columns:92px 1fr;gap:14px;align-items:center;width:min(380px,calc(100vw - 32px));padding:14px 16px 14px 14px;
     border-radius:var(--r);border:1px solid rgba(255,95,210,.45);
     background:linear-gradient(120deg,rgba(255,95,210,.18),rgba(139,61,255,.22) 55%,rgba(25,224,230,.12)),rgba(16,18,43,.96);
@@ -77,21 +231,63 @@ const m = sitio.mascota;
   .masc-foto{width:92px;height:92px;border-radius:20px;object-fit:cover;border:2px solid var(--pink);box-shadow:0 0 22px -4px rgba(255,95,210,.7)}
   .masc-txt strong{display:block;font-size:1.02rem;line-height:1.2}
   .masc-txt p{margin:4px 0 10px;font-size:.84rem;color:#d5d7f3;line-height:1.35}
-  .masc-acc{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
-  .masc-acc .btn{padding:8px 14px;font-size:.8rem}
-  .masc-link{font-size:.78rem;font-weight:700;color:var(--cyan)}
-  .masc-link:hover{text-decoration:underline}
+  .masc-acc{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .masc-acc .btn{padding:8px 13px;font-size:.78rem}
   .masc-cerrar{position:absolute;top:6px;right:8px;width:28px;height:28px;border-radius:50%;font-size:1.2rem;line-height:1;color:var(--mut)}
   .masc-cerrar:hover{color:var(--txt);background:rgba(255,255,255,.08)}
 
+  /* ---- Artie pequeño en la esquina ---- */
+  .masc-esquina{align-items:center;gap:10px}
+  .masc-pista{padding:7px 12px;border-radius:999px;background:rgba(16,18,43,.95);border:1px solid var(--line);font-size:.78rem;font-weight:700;
+    opacity:0;transform:translateX(8px);transition:.3s;pointer-events:none;white-space:nowrap}
+  .mascota.pista .masc-pista,.masc-esquina:hover .masc-pista{opacity:1;transform:none}
   .masc-mini{width:62px;height:62px;padding:2px;border-radius:50%;background:var(--grad);box-shadow:0 10px 26px -8px rgba(0,0,0,.8);
     animation:masc-entra .35s ease-out both,masc-pulso 3.2s 1s infinite;transition:transform .2s}
   .masc-mini:hover{transform:scale(1.08) rotate(-4deg)}
   .masc-mini img{width:100%;height:100%;border-radius:50%;object-fit:cover;border:2px solid var(--bg)}
 
+  /* ---- Chat ---- */
+  .chat{flex-direction:column;width:min(380px,calc(100vw - 32px));height:min(540px,calc(100dvh - var(--dock,72px) - 110px));
+    border-radius:var(--r);border:1px solid rgba(255,95,210,.4);background:rgba(13,14,36,.98);overflow:hidden;
+    box-shadow:0 24px 60px -18px rgba(0,0,0,.9);animation:masc-entra .35s cubic-bezier(.2,1.3,.4,1) both}
+  .chat-cab{position:relative;display:flex;align-items:center;gap:10px;padding:12px 44px 12px 14px;
+    background:linear-gradient(110deg,rgba(255,95,210,.28),rgba(139,61,255,.32) 55%,rgba(25,224,230,.18));border-bottom:1px solid var(--line)}
+  .chat-cab img{width:40px;height:40px;border-radius:50%;object-fit:cover;border:2px solid var(--pink)}
+  .chat-cab strong{display:block;font-size:.95rem;line-height:1.2}
+  .chat-cab small{display:block;font-size:.72rem;color:#d5d7f3}
+  .chat-cab .masc-cerrar{top:50%;margin-top:-14px}
+  .chat-msgs{flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:10px;scroll-behavior:smooth}
+  .msg{max-width:88%;padding:10px 12px;border-radius:16px;font-size:.86rem;line-height:1.4}
+  .msg-artie{align-self:flex-start;background:var(--card);border:1px solid var(--line);border-bottom-left-radius:6px}
+  .msg-tu{align-self:flex-end;background:var(--cyan);color:#06121a;font-weight:600;border-bottom-right-radius:6px;overflow-wrap:anywhere}
+  .chat-tarjetas{list-style:none;display:grid;gap:6px;margin-top:8px}
+  .chat-tarjetas li{display:flex;align-items:center;gap:8px}
+  .chat-tarjeta{flex:1;min-width:0;display:block;padding:8px 10px;border-radius:12px;background:rgba(255,255,255,.04);border:1px solid var(--line);transition:.2s}
+  .chat-tarjeta:hover{border-color:var(--cyan)}
+  .chat-tarjeta strong{display:block;font-size:.84rem;line-height:1.25}
+  .chat-tarjeta small{display:block;font-size:.72rem;color:var(--mut);line-height:1.3}
+  .chat-extra{flex:none;font-size:.7rem;font-weight:700;color:var(--pink);max-width:38%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .chat-extra:hover{text-decoration:underline}
+  .chat-enlaces{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+  .chat-btn{display:inline-block;padding:6px 12px;border-radius:999px;border:1.5px solid var(--cyan);font-size:.76rem;font-weight:700;transition:.2s}
+  .chat-btn:first-child{background:var(--cyan);color:#06121a}
+  .chat-btn:hover{background:#fff;border-color:#fff;color:#06121a}
+  .chat-chips{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-start}
+  .chat-chips button{padding:6px 11px;border-radius:999px;border:1px solid rgba(255,95,210,.5);font-size:.76rem;font-weight:600;color:#ffd6f4;transition:.2s}
+  .chat-chips button:hover{background:var(--pink);color:#1a0420}
+  .escribiendo{display:flex;gap:4px;padding:12px 14px}
+  .escribiendo span{width:7px;height:7px;border-radius:50%;background:var(--mut);animation:masc-punto 1s infinite}
+  .escribiendo span:nth-child(2){animation-delay:.15s}.escribiendo span:nth-child(3){animation-delay:.3s}
+  .chat-form{display:flex;gap:8px;padding:10px;border-top:1px solid var(--line);background:var(--bg2)}
+  .chat-form input{flex:1;min-width:0;padding:10px 14px;border-radius:999px;border:1px solid var(--line);background:var(--bg);font-size:.9rem;color:var(--txt)}
+  .chat-form input:focus{outline:none;border-color:var(--cyan)}
+  .chat-form button{flex:none;width:42px;height:42px;border-radius:50%;background:var(--cyan);display:grid;place-items:center}
+  .chat-form button svg{width:20px;height:20px;fill:#06121a}
+
   @keyframes masc-entra{from{opacity:0;transform:translateY(16px) scale(.92)}to{opacity:1;transform:none}}
   @keyframes masc-pulso{0%,70%,100%{box-shadow:0 10px 26px -8px rgba(0,0,0,.8),0 0 0 0 rgba(255,95,210,.55)}
     85%{box-shadow:0 10px 26px -8px rgba(0,0,0,.8),0 0 0 10px rgba(255,95,210,0)}}
+  @keyframes masc-punto{0%,100%{opacity:.3;transform:translateY(0)}50%{opacity:1;transform:translateY(-3px)}}
 
   @media (max-width:600px){
     .mascota{right:12px;bottom:calc(var(--dock,120px) + 10px)}
@@ -99,5 +295,7 @@ const m = sitio.mascota;
     .masc-foto{width:72px;height:72px;border-radius:16px}
     .masc-txt p{font-size:.8rem}
     .masc-mini{width:52px;height:52px}
+    .chat{width:calc(100vw - 24px);height:calc(100dvh - var(--dock,120px) - 90px)}
+    .chat-form input{font-size:16px} /* evita que el iPhone haga zoom al escribir */
   }
 </style>

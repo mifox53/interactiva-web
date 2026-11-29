@@ -112,6 +112,7 @@ const menu = [
     //   clic-patrocinante-<id>  clic en el logo o ficha de un patrocinante
     //   clic-whatsapp           clic en cualquier botón o enlace de WhatsApp
     //   escuchar-en-vivo        alguien empezó a escuchar la radio desde la página (una vez por visita)
+    //   artie-<tipo>            preguntas respondidas por Artie, por tipo (artie-sin-respuesta = no supo)
     if (gc) {
       const s = document.createElement('script');
       s.async = true; s.src = 'https://gc.zgo.at/count.js';
@@ -126,6 +127,8 @@ const menu = [
       });
       // El formulario de /anunciate/ abre WhatsApp desde código, no desde un enlace
       document.addEventListener('submit', (e) => { if (e.target.id === 'altaForm') evento('clic-whatsapp', 'Formulario Anúnciate'); });
+      // Artie: qué tipo de pregunta respondió (artista, anunciarse, sin-respuesta...). Nunca el texto escrito.
+      document.addEventListener('artie:respuesta', (e) => evento(`artie-${e.detail}`, `Artie: ${e.detail}`));
       let yaSono = false;
       document.addEventListener('radio:sonando', () => { if (!yaSono) { yaSono = true; evento('escuchar-en-vivo', 'Escuchar en vivo'); } });
     }

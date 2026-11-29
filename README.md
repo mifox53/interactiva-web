@@ -11,6 +11,7 @@ para cambiar algo casi siempre se toca **un solo archivo pequeño**.
 | El archivo del logo | `public/img/logo.webp` (o cambiar la ruta en `sitio.json`) |
 | Patrocinantes: agregar, quitar, rotar, fechas, espacio que ocupan | `src/datos/patrocinantes.json` |
 | Artie, la mascota que da la bienvenida (foto, saludo, apagarla) | `src/datos/sitio.json` → `mascota` (foto en `public/img/artie.webp`) |
+| Lo que Artie entiende y responde en el chat | `src/lib/artie.js` |
 | Íconos de redes "Totalmente conectados" alrededor de los artistas de la portada | `src/componentes/Conectados.astro` |
 | Programación | `src/datos/programacion.json` |
 | Noticias | un archivo `.md` por noticia en `src/contenido/noticias/` |
@@ -90,12 +91,24 @@ Si no tiene ninguno vigente, muestra "Espacio disponible".
 Cuántas personas hicieron clic en cada patrocinante se ve en la analítica (ver abajo), como
 `clic-patrocinante-<id>`. Sirve para mandarle a cada anunciante su informe del mes.
 
-## Artie (mascota)
+## Artie (mascota y asistente)
 
-Saluda una vez al día a cada visitante con una tarjeta y el botón **Escuchar en vivo** (usa el mismo
-reproductor de la barra). Al cerrarla queda pequeñito en la esquina; al tocarlo vuelve a saludar.
-Se cambia en `sitio.json` → `mascota` (`saludo`, `texto`, `segundos` antes de aparecer) y se quita con
-`activo: false`. La foto es un recorte cuadrado de la imagen original, en webp.
+- **Saludo**: una vez al día a cada visitante, con los botones **Escuchar en vivo** (usa el mismo
+  reproductor de la barra) y **Pregúntame**. Al cerrarlo queda pequeñito en la esquina.
+- **Chat**: al tocar a Artie se abre un chat con botones rápidos (Escuchar, Artistas, Programación,
+  Noticias, Anunciarme, Saludo, Contacto) y una caja para escribir.
+  - **No usa inteligencia artificial ni cuesta nada**: busca palabras clave y responde solo con lo
+    que está publicado en la página, así que no puede inventar artistas, precios ni horarios.
+  - Sus datos salen solos de los mismos archivos del sitio, en `/artie.json`
+    (`src/pages/artie.json.js`): artistas, artista de la semana, patrocinantes, programación,
+    noticias, redes y WhatsApp. Se actualiza cada vez que se publica el sitio.
+  - Lo que no sabe lo manda al WhatsApp de la emisora con la pregunta ya escrita.
+  - Para enseñarle palabras o respuestas nuevas: `src/lib/artie.js` (`INTENCIONES` y `RESPUESTAS`).
+  - En la analítica aparece como `artie-<tipo>` (por ejemplo `artie-anunciarse`); `artie-sin-respuesta`
+    cuenta las veces que no supo. Nunca se guarda lo que escribe la persona.
+- Se configura en `sitio.json` → `mascota` (`saludo`, `texto`, `segundos` antes de aparecer) y se
+  quita con `activo: false`. La foto es un recorte cuadrado de la imagen original, en webp.
+- `/artistas/?genero=Salsa` abre la galería ya filtrada (Artie usa esos enlaces).
 
 ## Redes ("Totalmente conectados")
 

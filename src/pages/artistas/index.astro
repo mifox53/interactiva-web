@@ -57,6 +57,9 @@ const hayTipos = hayLocales || hayInternacionales;
         });
         aviso.hidden = visibles > 0;
       });
+      // /artistas/?genero=Salsa abre la galería ya filtrada (lo usa Artie para mandar enlaces)
+      const g = new URLSearchParams(location.search).get('genero');
+      if (g) [...barra.querySelectorAll('button')].find((b) => b.dataset.f === `genero:${g}`)?.click();
     })();
   </script>
 </Base>
