@@ -27,6 +27,7 @@ import re
 import sys
 import tempfile
 import unicodedata
+import urllib.parse
 import urllib.request
 import xml.etree.ElementTree as ET
 from datetime import datetime, timedelta, timezone
@@ -125,6 +126,7 @@ class Filtro:
         self.bloquear = patron(reglas["bloquear"])
         self.regex = [re.compile(r) for r in reglas.get("bloquear_regex", [])]
         self.secciones = {normal(s) for s in reglas.get("secciones_bloqueadas", [])}
+        self.carpetas = patron(reglas.get("secciones_en_enlace", []))
         self.temas = [(cat, patron(palabras)) for cat, palabras in reglas["temas"].items()]
         # lugares: (region, nombre visible, patrón), en el orden del archivo (nacional primero)
         self.lugares = []
@@ -132,15 +134,32 @@ class Filtro:
             for nombre in nombres:
                 self.lugares.append((region, nombre, patron([nombre])))
 
+    def carpeta_bloqueada(self, enlace):
+        """Sección escrita en el enlace: correodelcaroni.com/pais-politico/nota/ → 'politic'."""
+        if not self.carpetas:
+            return None
+        partes = [p for p in urllib.parse.urlsplit(enlace).path.split("/") if p]
+        for parte in partes[:-1]:  # la última parte es el nombre de la nota, no la sección
+            m = self.carpetas.search(normal(urllib.parse.unquote(parte).replace("-", " ").replace("_", " ")))
+            if m:
+                return m.group(1)
+        return None
+
     def motivo_descarte(self, item, ignorar=()):
-        cats = {normal(c) for c in item["categorias"]} - {normal(c) for c in ignorar}
+        # Las categorías que el medio pone a todas sus notas (ignorar_secciones) no cuentan para nada
+        quitar = {normal(c) for c in ignorar}
+        categorias = [c for c in item["categorias"] if normal(c) not in quitar]
+        cats = {normal(c) for c in categorias}
         if cats & self.secciones:
             return "sección: " + ", ".join(sorted(cats & self.secciones))
+        carpeta = self.carpeta_bloqueada(item["enlace"])
+        if carpeta:
+            return "sección en el enlace: " + carpeta
         titulo = normal(item["titulo"])
         for r in self.regex:
             if r.search(titulo):
                 return "forma de declaración u opinión"
-        todo = normal(" ".join([item["titulo"], item["texto"], " ".join(item["categorias"])]))
+        todo = normal(" ".join([item["titulo"], item["texto"], " ".join(categorias)]))
         m = self.bloquear.search(todo) if self.bloquear else None
         if m:
             return "palabra: " + m.group(1)

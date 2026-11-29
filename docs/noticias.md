@@ -25,6 +25,9 @@ Esta guía es para las destacadas y para cualquiera que agregue noticias a mano.
 
 - Gobierno, oposición, partidos, elecciones nacionales o regionales, candidatos, sanciones,
   negociaciones, presos políticos, declaraciones de dirigentes.
+- Promesas o propuestas de políticos aunque hablen de un tema permitido (el campo, el café, el
+  turismo): si el protagonista es un político, no va. Tampoco expropiaciones, invasiones de tierras,
+  minería ni denuncias ambientales contra autoridades.
 - Protestas, paros, marchas y denuncias contra autoridades (aunque sean por servicios).
 - Sucesos: crímenes, accidentes con víctimas, detenciones, violencia.
 - Economía política: tipo de cambio, inflación, salarios, precios regulados.

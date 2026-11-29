@@ -2,5 +2,8 @@
   "_ayuda": "Titulares automáticos de «Venezuela ahora». Los arma el VPS cada 3 horas (vps/noticias-feed/README.md). bloquear: enlaces de notas que no deben salir en la página. enPortada: cuántos titulares se ven en la portada.",
   "feed": "https://interactiva.duckdns.org/feed/noticias.json",
   "enPortada": 5,
-  "bloquear": []
+  "bloquear": [
+    "https://correodelcaroni.com/pais-politico/desde-portuguesa-machado-promete-eliminar-expropiaciones-y-controles-que-asfixian/",
+    "https://correodelcaroni.com/sociedad/ambiente/comunidades-indigenas-alertan-devastacion-por-mineria-frente-a-playa-linda-canaima/"
+  ]
 }
