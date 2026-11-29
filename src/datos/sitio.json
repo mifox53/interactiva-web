@@ -13,7 +13,7 @@
   "whatsappTexto": "+58 414-977-2646",
   "correo": "interactiva897@gmail.com",
   "redes": {
-    "instagram": "",
+    "instagram": "https://www.instagram.com/interactiva89.7fm/",
     "facebook": "",
     "youtube": "",
     "tiktok": ""
@@ -22,6 +22,14 @@
     "stream": "https://interactiva.duckdns.org/live",
     "estado": "https://interactiva.duckdns.org/status-json.xsl",
     "paginaAlterna": "https://interactiva.duckdns.org/live"
+  },
+  "mascota": {
+    "activo": true,
+    "nombre": "Artie",
+    "imagen": "/img/artie.webp",
+    "saludo": "¡Hola! Soy Artie 🎧",
+    "texto": "Aquí suenan los artistas. ¿Le damos play?",
+    "segundos": 2
   },
   "vitrina": {
     "feed": "https://interactiva.duckdns.org/feed/vitrina.json",

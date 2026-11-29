@@ -15,6 +15,10 @@
     },
     "directorio": {
       "titulo": "Negocios de Mérida"
+    },
+    "menu": {
+      "titulo": "Patrocinan",
+      "casillaLibre": true
     }
   },
   "patrocinantes": [
@@ -26,6 +30,7 @@
       "logo": "/img/patrocinantes/hierro-y-grano.jpg",
       "enlace": "https://www.instagram.com/hierroygrano/",
       "espacios": [
+        "menu",
         "franja",
         "directorio"
       ],
@@ -44,6 +49,7 @@
       "logo": "/img/patrocinantes/masa-madre.jpg",
       "enlace": "https://www.instagram.com/masamiadre/",
       "espacios": [
+        "menu",
         "franja",
         "directorio"
       ],
@@ -65,6 +71,7 @@
       "enlace": "https://www.instagram.com/lilixiaohua.ve/",
       "video": "https://www.instagram.com/reel/Dc9jh0iJh-S/",
       "espacios": [
+        "menu",
         "franja",
         "directorio"
       ],

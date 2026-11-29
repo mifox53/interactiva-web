@@ -1,0 +1,65 @@
+---
+// "Totalmente conectados": adorno de la portada. Íconos de redes alrededor de los artistas,
+// unidos a ellos con líneas. En reposo se ve suave; al pasar el mouse por los artistas
+// (o al cargar la página) se encienden. Es solo decorativo: no lleva enlaces.
+// Las redes reales de la emisora están en el pie (sitio.json -> redes).
+import { iconos } from '../lib/iconos.js';
+
+// Posición de cada ícono dentro de la escena (en %) y a qué tarjeta se conecta (centro aproximado)
+const nodos = [
+  { red: 'instagram', x: 7, y: 7, a: [13, 50] },
+  { red: 'tiktok', x: 73, y: 1, a: [64, 50] },
+  { red: 'youtube', x: 94, y: 10, a: [87, 54] },
+  { red: 'whatsapp', x: 5, y: 93, a: [13, 50] },
+  { red: 'facebook', x: 95, y: 93, a: [87, 54] },
+];
+---
+<div class="conex" aria-hidden="true">
+  <svg class="conex-lineas" viewBox="0 0 100 100" preserveAspectRatio="none">
+    {nodos.map((n, i) => (
+      <line x1={n.x} y1={n.y} x2={n.a[0]} y2={n.a[1]} style={`--i:${i}`} vector-effect="non-scaling-stroke" />
+    ))}
+  </svg>
+  {nodos.map((n, i) => (
+    <span class="conex-nodo" style={`left:${n.x}%;top:${n.y}%;--i:${i}`}>
+      <svg viewBox="0 0 24 24"><path d={iconos[n.red].d} /></svg>
+    </span>
+  ))}
+</div>
+
+<style>
+  .conex{position:absolute;inset:0;z-index:0;pointer-events:none}
+  .conex-lineas{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+  .conex-lineas line{stroke:var(--cyan);stroke-width:1.5;stroke-dasharray:3 6;opacity:.28;
+    animation:conex-flujo 1.6s linear infinite;transition:opacity .4s}
+  .conex-nodo{position:absolute;width:38px;height:38px;margin:-19px 0 0 -19px;border-radius:50%;display:grid;place-items:center;
+    background:rgba(16,18,43,.85);border:1px solid rgba(25,224,230,.35);opacity:.5;
+    animation:conex-flota 5s ease-in-out infinite;animation-delay:calc(var(--i) * -1s);transition:opacity .4s,border-color .4s,box-shadow .4s}
+  .conex-lineas line:nth-child(even){stroke:var(--pink)}
+  .conex-nodo svg{width:17px;height:17px;fill:var(--cyan)}
+  .conex-nodo:nth-of-type(even) svg{fill:var(--pink)}
+  .conex-nodo:nth-of-type(even){border-color:rgba(255,95,210,.35)}
+
+  /* Encendido: al pasar el mouse o tocar los artistas, y unos segundos al cargar la página */
+  :global(.escena:hover) .conex-lineas line,:global(.escena:focus-within) .conex-lineas line,.conex.intro .conex-lineas line{opacity:.85}
+  :global(.escena:hover) .conex-nodo,:global(.escena:focus-within) .conex-nodo,.conex.intro .conex-nodo{opacity:1;border-color:var(--cyan);
+    box-shadow:0 0 18px -2px rgba(25,224,230,.55),0 0 0 4px rgba(139,61,255,.12)}
+  .conex.intro .conex-nodo{animation:conex-aparece .6s calc(var(--i) * .15s) both,conex-flota 5s ease-in-out infinite}
+
+  @keyframes conex-flujo{to{stroke-dashoffset:-18}}
+  @keyframes conex-flota{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+  @keyframes conex-aparece{from{opacity:0;transform:scale(.4)}to{opacity:1;transform:scale(1)}}
+
+  @media (max-width:600px){
+    .conex-nodo{width:30px;height:30px;margin:-15px 0 0 -15px}
+    .conex-nodo svg{width:14px;height:14px}
+  }
+</style>
+
+<script is:inline>
+  // Al cargar, la red se enciende unos segundos y luego queda suave
+  document.querySelectorAll('.conex').forEach((c) => {
+    c.classList.add('intro');
+    setTimeout(() => c.classList.remove('intro'), 4200);
+  });
+</script>

@@ -216,6 +216,10 @@ footer{margin-top:56px;border-top:1px solid var(--line);padding:32px 0 24px}
 .redes{display:flex;gap:10px;flex-wrap:wrap}
 .redes a{padding:8px 14px;border:1.5px solid var(--line);border-radius:999px;font-size:.78rem;font-weight:700;transition:.2s}
 .redes a:hover{background:var(--cyan);border-color:var(--cyan);color:#06121a}
+.conectados{display:flex;flex-direction:column;align-items:flex-end;gap:10px}
+.conectados .k{color:var(--mut)}
+.redes a{display:inline-flex;align-items:center;gap:7px}
+.redes svg{width:15px;height:15px;fill:currentColor;flex:none}
 .legal{margin-top:24px;padding-top:16px;border-top:1px solid var(--line);font-size:.75rem;color:var(--mut);display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
 
 /* ---------- Radio en vivo (barra fija) ---------- */
@@ -286,6 +290,7 @@ footer{margin-top:56px;border-top:1px solid var(--line);padding:32px 0 24px}
   .marca-txt strong{font-size:.95rem}.marca-txt small{font-size:.58rem}
   .nav .btn{padding:9px 13px;font-size:.76rem}
   .dock{flex-wrap:wrap;gap:8px 14px;padding:8px 14px}
+  .conectados{align-items:flex-start}
   .dock-widget{order:3;flex-basis:100%;width:100%;margin-left:0}
   body{padding-bottom:170px}
   .noticia{grid-template-columns:92px 1fr}.noticia-img{height:76px}

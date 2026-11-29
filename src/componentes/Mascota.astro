@@ -1,0 +1,103 @@
+---
+// Artie, la mascota de la emisora. Saluda una vez al día (tarjeta con botón para escuchar)
+// y después queda pequeñito en la esquina; al tocarlo vuelve a saludar.
+// Todo se cambia en src/datos/sitio.json -> mascota (activo: false lo quita).
+import sitio from '../datos/sitio.json';
+const m = sitio.mascota;
+---
+{m?.activo && m.imagen && (
+  <div class="mascota" data-mascota data-segundos={m.segundos ?? 2} data-estado="oculto" hidden>
+    <div class="masc-globo" role="dialog" aria-label={`${m.nombre} te da la bienvenida`}>
+      <button class="masc-cerrar" type="button" aria-label="Cerrar" data-masc-cerrar>×</button>
+      <img class="masc-foto" src={m.imagen} alt={m.nombre} width="92" height="92" />
+      <div class="masc-txt">
+        <strong>{m.saludo}</strong>
+        <p>Bienvenido a {sitio.nombre}. {m.texto}</p>
+        <div class="masc-acc">
+          <button class="btn lleno" type="button" data-masc-play>▶ Escuchar en vivo</button>
+          <a class="masc-link" href="/artistas/">Ver artistas →</a>
+        </div>
+      </div>
+    </div>
+    <button class="masc-mini" type="button" data-masc-abrir aria-label={`Abrir el saludo de ${m.nombre}`} title={m.nombre}>
+      <img src={m.imagen} alt="" width="58" height="58" />
+    </button>
+  </div>
+)}
+
+<script is:inline>
+(() => {
+  const el = document.querySelector('[data-mascota]');
+  if (!el) return;
+  const dock = document.getElementById('en-vivo');
+  // Se ubica justo encima de la barra de la radio, mida lo que mida (PC o celular)
+  const ajustar = () => el.style.setProperty('--dock', `${dock ? dock.offsetHeight : 0}px`);
+  ajustar();
+  addEventListener('resize', ajustar);
+
+  const hoy = new Date().toISOString().slice(0, 10);
+  let visto = null;
+  try { visto = localStorage.getItem('mascota-saludo'); } catch (e) {}
+  const estado = (s) => { el.dataset.estado = s; };
+  el.hidden = false;
+  if (visto === hoy) {
+    estado('mini');
+  } else {
+    setTimeout(() => {
+      estado('abierto');
+      try { localStorage.setItem('mascota-saludo', hoy); } catch (e) {}
+    }, (+el.dataset.segundos || 2) * 1000);
+  }
+
+  el.querySelector('[data-masc-cerrar]').addEventListener('click', () => estado('mini'));
+  el.querySelector('[data-masc-abrir]').addEventListener('click', () => estado('abierto'));
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && el.dataset.estado === 'abierto') estado('mini'); });
+  // "Escuchar en vivo" usa el mismo botón de la barra de la radio (si ya está sonando, no lo pausa)
+  el.querySelector('[data-masc-play]').addEventListener('click', () => {
+    const modo = dock?.dataset.modo;
+    if (modo !== 'sonando' && modo !== 'cargando') dock?.querySelector('.dock-play')?.click();
+    estado('mini');
+  });
+})();
+</script>
+
+<style>
+  .mascota{position:fixed;right:16px;bottom:calc(var(--dock,72px) + 14px);z-index:45;display:flex;flex-direction:column;align-items:flex-end}
+  .masc-globo,.masc-mini{display:none}
+  .mascota[data-estado="abierto"] .masc-globo{display:grid}
+  .mascota[data-estado="mini"] .masc-mini{display:block}
+
+  .masc-globo{position:relative;grid-template-columns:92px 1fr;gap:14px;align-items:center;width:min(380px,calc(100vw - 32px));padding:14px 16px 14px 14px;
+    border-radius:var(--r);border:1px solid rgba(255,95,210,.45);
+    background:linear-gradient(120deg,rgba(255,95,210,.18),rgba(139,61,255,.22) 55%,rgba(25,224,230,.12)),rgba(16,18,43,.96);
+    backdrop-filter:blur(14px);box-shadow:0 24px 60px -18px rgba(0,0,0,.85),0 0 0 1px rgba(25,224,230,.08);
+    animation:masc-entra .45s cubic-bezier(.2,1.4,.4,1) both}
+  .masc-globo::after{content:"";position:absolute;right:28px;bottom:-8px;width:14px;height:14px;transform:rotate(45deg);
+    background:rgba(20,20,52,.96);border-right:1px solid rgba(255,95,210,.45);border-bottom:1px solid rgba(255,95,210,.45)}
+  .masc-foto{width:92px;height:92px;border-radius:20px;object-fit:cover;border:2px solid var(--pink);box-shadow:0 0 22px -4px rgba(255,95,210,.7)}
+  .masc-txt strong{display:block;font-size:1.02rem;line-height:1.2}
+  .masc-txt p{margin:4px 0 10px;font-size:.84rem;color:#d5d7f3;line-height:1.35}
+  .masc-acc{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+  .masc-acc .btn{padding:8px 14px;font-size:.8rem}
+  .masc-link{font-size:.78rem;font-weight:700;color:var(--cyan)}
+  .masc-link:hover{text-decoration:underline}
+  .masc-cerrar{position:absolute;top:6px;right:8px;width:28px;height:28px;border-radius:50%;font-size:1.2rem;line-height:1;color:var(--mut)}
+  .masc-cerrar:hover{color:var(--txt);background:rgba(255,255,255,.08)}
+
+  .masc-mini{width:62px;height:62px;padding:2px;border-radius:50%;background:var(--grad);box-shadow:0 10px 26px -8px rgba(0,0,0,.8);
+    animation:masc-entra .35s ease-out both,masc-pulso 3.2s 1s infinite;transition:transform .2s}
+  .masc-mini:hover{transform:scale(1.08) rotate(-4deg)}
+  .masc-mini img{width:100%;height:100%;border-radius:50%;object-fit:cover;border:2px solid var(--bg)}
+
+  @keyframes masc-entra{from{opacity:0;transform:translateY(16px) scale(.92)}to{opacity:1;transform:none}}
+  @keyframes masc-pulso{0%,70%,100%{box-shadow:0 10px 26px -8px rgba(0,0,0,.8),0 0 0 0 rgba(255,95,210,.55)}
+    85%{box-shadow:0 10px 26px -8px rgba(0,0,0,.8),0 0 0 10px rgba(255,95,210,0)}}
+
+  @media (max-width:600px){
+    .mascota{right:12px;bottom:calc(var(--dock,120px) + 10px)}
+    .masc-globo{grid-template-columns:72px 1fr;gap:12px;padding:12px}
+    .masc-foto{width:72px;height:72px;border-radius:16px}
+    .masc-txt p{font-size:.8rem}
+    .masc-mini{width:52px;height:52px}
+  }
+</style>

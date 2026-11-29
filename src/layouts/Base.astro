@@ -4,6 +4,9 @@ import '../estilos/global.css';
 import sitio from '../datos/sitio.json';
 import Logo from '../componentes/Logo.astro';
 import Reproductor from '../componentes/Reproductor.astro';
+import FranjaMenu from '../componentes/FranjaMenu.astro';
+import Mascota from '../componentes/Mascota.astro';
+import { iconos } from '../lib/iconos.js';
 import { wa } from '../lib/util.js';
 
 const { titulo, descripcion = sitio.descripcion, imagen = sitio.imagenCompartir } = Astro.props;
@@ -57,6 +60,7 @@ const menu = [
       {menu.map(([texto, href]) => <a href={href}>{texto}</a>)}
     </nav>
   </header>
+  <FranjaMenu />
 
   <main><slot /></main>
 
@@ -64,10 +68,18 @@ const menu = [
     <div class="wrap">
       <div class="pie">
         <Logo />
-        <div class="redes">
-          {redes.map(([red, enlace]) => <a href={enlace} target="_blank" rel="noopener">{red[0].toUpperCase() + red.slice(1)}</a>)}
-          <a href={wa()} target="_blank" rel="noopener">WhatsApp</a>
-          <a href={`mailto:${sitio.correo}`}>Correo</a>
+        <div class="conectados">
+          <span class="k">Totalmente conectados</span>
+          <div class="redes">
+            {redes.map(([red, enlace]) => (
+              <a href={enlace} target="_blank" rel="noopener">
+                {iconos[red] && <svg viewBox="0 0 24 24" aria-hidden="true"><path d={iconos[red].d} /></svg>}
+                {iconos[red]?.nombre ?? red[0].toUpperCase() + red.slice(1)}
+              </a>
+            ))}
+            <a href={wa()} target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d={iconos.whatsapp.d} /></svg>WhatsApp</a>
+            <a href={`mailto:${sitio.correo}`}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 5h20v14H2zm2 2v.4l8 5.2 8-5.2V7zm16 2.8-8 5.2-8-5.2V17h16z" /></svg>Correo</a>
+          </div>
         </div>
       </div>
       <div class="legal">
@@ -78,6 +90,7 @@ const menu = [
   </footer>
 
   <Reproductor />
+  <Mascota />
 
   <script is:inline define:vars={{ gc: sitio.analitica.goatcounter }}>
     // --- Patrocinantes: vigencia por fechas y rotación ---

@@ -10,6 +10,8 @@ para cambiar algo casi siempre se toca **un solo archivo pequeño**.
 | Nombre, lema, slogan, logo, WhatsApp, correo, redes, reproductor | `src/datos/sitio.json` |
 | El archivo del logo | `public/img/logo.webp` (o cambiar la ruta en `sitio.json`) |
 | Patrocinantes: agregar, quitar, rotar, fechas, espacio que ocupan | `src/datos/patrocinantes.json` |
+| Artie, la mascota que da la bienvenida (foto, saludo, apagarla) | `src/datos/sitio.json` → `mascota` (foto en `public/img/artie.webp`) |
+| Íconos de redes "Totalmente conectados" alrededor de los artistas de la portada | `src/componentes/Conectados.astro` |
 | Programación | `src/datos/programacion.json` |
 | Noticias | un archivo `.md` por noticia en `src/contenido/noticias/` |
 | Alianza iNformativa de NotiNteractiva (podcasts aliados, debajo de las noticias) | `src/datos/alianza.json` |
@@ -75,7 +77,9 @@ Instalación, token y filtro por hashtag: `vps/instagram-feed/README.md`.
 
 Cada patrocinante tiene:
 
-- `espacios`: dónde aparece (`vip`, `premium`, `franja`, `directorio`).
+- `espacios`: dónde aparece (`menu`, `vip`, `premium`, `franja`, `directorio`). `menu` es la tira de
+  mini logos debajo del menú, en todas las páginas; su título y la casilla "Tu logo aquí" están en
+  `espacios.menu`.
 - `desde` / `hasta` (formato `2026-12-31`): entra y sale solo en esas fechas. Vacío = sin límite.
 - `lema`, `direccion`, `video` (opcionales): se muestran en la ficha del directorio.
 - `activo`: `false` lo saca sin borrarlo.
@@ -85,6 +89,22 @@ Si no tiene ninguno vigente, muestra "Espacio disponible".
 
 Cuántas personas hicieron clic en cada patrocinante se ve en la analítica (ver abajo), como
 `clic-patrocinante-<id>`. Sirve para mandarle a cada anunciante su informe del mes.
+
+## Artie (mascota)
+
+Saluda una vez al día a cada visitante con una tarjeta y el botón **Escuchar en vivo** (usa el mismo
+reproductor de la barra). Al cerrarla queda pequeñito en la esquina; al tocarlo vuelve a saludar.
+Se cambia en `sitio.json` → `mascota` (`saludo`, `texto`, `segundos` antes de aparecer) y se quita con
+`activo: false`. La foto es un recorte cuadrado de la imagen original, en webp.
+
+## Redes ("Totalmente conectados")
+
+- Las redes de la emisora salen en el pie, con su ícono, desde `sitio.json` → `redes`. Las que
+  estén vacías no aparecen.
+- En la portada, alrededor de los artistas, hay un adorno con íconos de redes unidos con líneas.
+  Es solo decorativo (no lleva enlaces): en reposo se ve suave y se enciende al cargar la página y
+  al pasar el mouse por los artistas. Los íconos vienen de Simple Icons (licencia CC0), en
+  `src/lib/iconos.js`.
 
 ## Kit para anunciantes
 
