@@ -78,6 +78,25 @@
       "desde": "",
       "hasta": "",
       "activo": true
+    },
+    {
+      "id": "ferreteria-rosayvid",
+      "nombre": "Mini Ferretería Rosayvid",
+      "categoria": "Ferretería",
+      "nivel": "",
+      "lema": "Soluciones a tu alcance",
+      "direccion": "",
+      "logo": "/img/patrocinantes/ferreteria-rosayvid.jpg",
+      "enlace": "https://www.instagram.com/ferreteria_rosayvid/",
+      "video": "",
+      "espacios": [
+        "menu",
+        "franja",
+        "directorio"
+      ],
+      "desde": "",
+      "hasta": "",
+      "activo": true
     }
   ]
 }
