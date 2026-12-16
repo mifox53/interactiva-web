@@ -78,9 +78,9 @@ Instalación, token y filtro por hashtag: `vps/instagram-feed/README.md`.
 
 Cada patrocinante tiene:
 
-- `espacios`: dónde aparece (`menu`, `vip`, `premium`, `franja`, `directorio`). `menu` es la tira de
-  mini logos debajo del menú, en todas las páginas; su título y la casilla "Tu logo aquí" están en
-  `espacios.menu`.
+- `espacios`: dónde aparece (`menu`, `vip`, `premium`, `franja`, `directorio`, `cintillo`). `menu` es la
+  tira de mini logos debajo del menú, en todas las páginas; su título y la casilla "Tu logo aquí" están
+  en `espacios.menu`. `cintillo` es la franja que pasa en la portada (ver abajo).
 - `desde` / `hasta` (formato `2026-12-31`): entra y sale solo en esas fechas. Vacío = sin límite.
 - `lema`, `direccion`, `video` (opcionales): se muestran en la ficha del directorio.
 - `activo`: `false` lo saca sin borrarlo.
@@ -90,6 +90,22 @@ Si no tiene ninguno vigente, muestra "Espacio disponible".
 
 Cuántas personas hicieron clic en cada patrocinante se ve en la analítica (ver abajo), como
 `clic-patrocinante-<id>`. Sirve para mandarle a cada anunciante su informe del mes.
+
+## Cintillo (franja tipo noticiero)
+
+Franja de la portada que pasa de derecha a izquierda, debajo de los logos. Mezcla:
+
+- **Titulares automáticos** del VPS, los mismos de «Venezuela ahora»: Mérida primero y solo los de las
+  últimas `maxHoras`. Al tocar uno se abre la nota en el medio.
+- **Anunciantes** que tengan `cintillo` en `espacios`: logo, nombre y `lema` (o la categoría si no hay
+  lema), con la marca «Publicidad». Cada visita empieza por uno distinto, y los clics cuentan en
+  `clic-patrocinante-<id>`.
+- **Avisos** propios de la emisora, en `avisos`, con fechas opcionales.
+
+Se cambia en `src/datos/cintillo.json`: `etiqueta` (el letrero), `velocidad`, cantidades, `avisos` y
+`activo: false` para quitarlo. Si los titulares no cargan, pasan solo anunciantes y avisos. Se detiene
+con el mouse encima o con el botón de pausa; a quien tiene desactivadas las animaciones en su equipo
+le sale quieto y lo desliza a mano.
 
 ## Artie (mascota y asistente)
 

@@ -1,0 +1,11 @@
+{
+  "_ayuda": "Cintillo de la portada (franja que pasa de derecha a izquierda). activo: false lo quita. etiqueta: el letrero fijo de la izquierda. velocidad: píxeles por segundo (más alto = más rápido). maxTitulares y maxHoras: cuántos titulares pasan y qué tan viejos pueden ser. avisos: mensajes propios de la emisora, con texto, enlace (opcional) y desde/hasta (opcional, 2026-12-31). Los anunciantes que pasan son los que tienen \"cintillo\" en espacios (patrocinantes.json).",
+  "activo": true,
+  "etiqueta": "NotiNteractiva",
+  "velocidad": 60,
+  "maxTitulares": 10,
+  "maxHoras": 72,
+  "avisos": [
+    { "texto": "¿Quieres que tu negocio pase por aquí? Anúnciate", "enlace": "/anunciate/", "desde": "", "hasta": "" }
+  ]
+}

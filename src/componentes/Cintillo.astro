@@ -1,0 +1,214 @@
+---
+// Cintillo tipo noticiero: una franja que pasa de derecha a izquierda en la portada.
+// Mezcla tres cosas:
+//   1) Titulares automáticos del VPS (los mismos de «Venezuela ahora», ver titulares.json).
+//   2) Anunciantes con "cintillo" en `espacios` (patrocinantes.json), marcados como «Publicidad».
+//   3) Avisos propios de la emisora (cintillo.json -> avisos).
+// Si los titulares no cargan, pasan solo los anunciantes y avisos, con el nombre de la emisora de letrero.
+// Se detiene al pasar el mouse, al navegar con el teclado o con el botón de pausa.
+import cintillo from '../datos/cintillo.json';
+import titulares from '../datos/titulares.json';
+import patro from '../datos/patrocinantes.json';
+import sitio from '../datos/sitio.json';
+import { NOMBRES_REGION } from '../lib/util.js';
+
+const anunciantes = patro.patrocinantes.filter((p) => p.activo && p.espacios.includes('cintillo'));
+const avisos = cintillo.avisos.filter((a) => a.texto);
+---
+{cintillo.activo && (
+  <div class="cintillo" role="region" aria-label="Cintillo de noticias y anunciantes" data-cintillo
+    data-feed={titulares.feed} data-bloquear={JSON.stringify(titulares.bloquear)} data-regiones={JSON.stringify(NOMBRES_REGION)}
+    data-etiqueta={cintillo.etiqueta} data-velocidad={cintillo.velocidad} data-max={cintillo.maxTitulares} data-horas={cintillo.maxHoras}>
+    <span class="cint-etiqueta"><i aria-hidden="true"></i><b data-cint-etiqueta>{sitio.nombre}</b></span>
+    <div class="cint-ventana" data-cint-ventana>
+      <div class="cint-pista" data-cint-pista>
+        <ul class="cint-lista" data-cint-lista>
+          {anunciantes.map((p) => (
+            <li class="cint-item cint-anuncio" data-cint-fijo data-desde={p.desde} data-hasta={p.hasta}>
+              <a href={p.enlace} target="_blank" rel="noopener sponsored" data-patrocinante={p.id}>
+                <img src={p.logo} alt="" width="24" height="24" />
+                <strong>{p.nombre}</strong>
+                <span>{p.lema || p.categoria}</span>
+                <small class="cint-marca">Publicidad</small>
+              </a>
+            </li>
+          ))}
+          {avisos.map((a) => (
+            <li class="cint-item cint-aviso" data-cint-fijo data-desde={a.desde} data-hasta={a.hasta}>
+              {a.enlace
+                ? <a href={a.enlace} target={a.enlace.startsWith('http') ? '_blank' : undefined} rel="noopener"><strong>{a.texto}</strong></a>
+                : <span class="cint-texto"><strong>{a.texto}</strong></span>}
+            </li>
+          ))}
+        </ul>
+      </div>
+    </div>
+    <button class="cint-pausa" type="button" aria-label="Detener el cintillo" title="Detener" data-cint-pausa hidden>
+      <svg class="ico-pausa" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h3.5v14H7zm6.5 0H17v14h-3.5z" /></svg>
+      <svg class="ico-seguir" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z" /></svg>
+    </button>
+  </div>
+)}
+
+<style is:global>
+  .cintillo{position:relative;display:flex;align-items:stretch;height:40px;border-bottom:1px solid var(--line);background:rgba(6,7,22,.92);font-size:.84rem;overflow:hidden}
+  .cint-etiqueta{flex:none;position:relative;z-index:1;display:flex;align-items:center;gap:8px;padding:0 16px 0 20px;background:var(--pink);color:#1a0420;font-size:.8rem;box-shadow:10px 0 16px -6px rgba(6,7,22,.9)}
+  .cint-etiqueta b{font-weight:800;white-space:nowrap}
+  .cint-etiqueta i{width:8px;height:8px;border-radius:50%;background:#1a0420;animation:cint-late 1.8s ease-in-out infinite}
+  @keyframes cint-late{50%{opacity:.25}}
+  .cint-ventana{flex:1;min-width:0;overflow-x:auto;scrollbar-width:none;-webkit-mask:linear-gradient(90deg,#000 calc(100% - 36px),transparent);mask:linear-gradient(90deg,#000 calc(100% - 36px),transparent)}
+  .cint-ventana::-webkit-scrollbar{display:none}
+  .cint-pista{display:flex;width:max-content;height:100%}
+  .cint-lista{flex:none;display:flex;align-items:center;list-style:none;height:100%}
+  .cint-item{flex:none;display:flex;align-items:center;height:100%;white-space:nowrap}
+  .cint-item::after{content:"";width:5px;height:5px;border-radius:50%;background:var(--vio)}
+  .cint-item a,.cint-texto{display:flex;align-items:center;gap:8px;height:100%;padding:0 18px}
+  .cint-item a:focus-visible{outline-offset:-3px}
+  .cint-item a:hover strong{text-decoration:underline;text-underline-offset:3px}
+  .cint-item strong{font-weight:600}
+  .cint-item span,.cint-item small{color:var(--mut)}
+  .cint-item small{font-size:.74rem}
+  .cint-item .cint-lugar{font-size:.68rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--cyan)}
+  .cint-item img{width:24px;height:24px;border-radius:6px;object-fit:cover;background:#fff}
+  .cint-anuncio strong{font-weight:800}
+  .cint-item .cint-marca{padding:1px 7px;border:1px solid var(--line);border-radius:999px;font-size:.66rem}
+  .cint-aviso strong{font-weight:700;color:var(--cyan)}
+  .cint-pausa{flex:none;display:grid;place-items:center;width:44px;border-left:1px solid var(--line)}
+  .cint-pausa:focus-visible{outline-offset:-3px}
+  .cint-pausa svg{width:16px;height:16px;fill:var(--mut)}
+  .cint-pausa:hover svg{fill:var(--txt)}
+  .cint-pausa .ico-seguir,.cintillo.detenido .cint-pausa .ico-pausa{display:none}
+  .cintillo.detenido .cint-pausa .ico-seguir{display:block}
+
+  /* Andando: la pista lleva copias de la lista y avanza justo el ancho de una, así la vuelta no se nota */
+  .cintillo.anda .cint-ventana{overflow:hidden}
+  .cintillo.anda .cint-pista{animation:cint-pasa var(--dura,90s) linear infinite;will-change:transform}
+  .cintillo.anda:has(.cint-ventana :focus-visible) .cint-pista,.cintillo.detenido .cint-pista{animation-play-state:paused}
+  @media (hover:hover){.cintillo.anda .cint-ventana:hover .cint-pista{animation-play-state:paused}}
+  @keyframes cint-pasa{to{transform:translateX(calc(-1 * var(--ancho)))}}
+
+  @media (max-width:600px){
+    .cintillo{height:36px;font-size:.8rem}
+    .cint-etiqueta{padding:0 10px 0 12px;font-size:.72rem;gap:6px}
+    .cint-item a,.cint-texto{padding:0 14px}
+    .cint-pausa{width:40px}
+  }
+</style>
+
+<script is:inline>
+  (function () {
+    const iniciar = async () => {
+      const c = document.querySelector('[data-cintillo]');
+      if (!c) return;
+      const d = c.dataset;
+      const ventana = c.querySelector('[data-cint-ventana]');
+      const pista = c.querySelector('[data-cint-pista]');
+      const lista = c.querySelector('[data-cint-lista]');
+      const quieto = matchMedia('(prefers-reduced-motion: reduce)');
+
+      // Anunciantes y avisos vigentes (Base.astro ya quitó los vencidos). Cada visita empieza por uno distinto.
+      const fijos = [...lista.querySelectorAll('[data-cint-fijo]')];
+      const giro = Math.floor(Math.random() * fijos.length);
+      const anuncios = fijos.slice(giro).concat(fijos.slice(0, giro));
+
+      const crear = (etiqueta, clase, texto) => {
+        const e = document.createElement(etiqueta);
+        if (clase) e.className = clase;
+        e.textContent = texto;
+        return e;
+      };
+      const item = (t, regiones) => {
+        const li = document.createElement('li');
+        li.className = 'cint-item cint-titular';
+        const a = document.createElement('a');
+        a.href = t.enlace; a.target = '_blank'; a.rel = 'noopener';
+        a.append(crear('span', 'cint-lugar', t.lugar || regiones[t.region] || 'Venezuela'), crear('strong', '', t.titulo), crear('small', '', t.fuente || ''));
+        li.append(a);
+        return li;
+      };
+
+      const dia = (f) => f.toLocaleDateString('en-CA', { timeZone: 'America/Caracas' });
+      const cargar = async () => {
+        const corte = new AbortController();
+        const reloj = setTimeout(() => corte.abort(), 6000);
+        try {
+          const res = await fetch(d.feed, { cache: 'no-cache', signal: corte.signal });
+          if (!res.ok) return [];
+          const bloquear = new Set(JSON.parse(d.bloquear || '[]'));
+          const ahora = new Date();
+          return ((await res.json()).titulares || [])
+            .filter((t) => t && t.titulo && /^https?:\/\//.test(t.enlace) && !bloquear.has(t.enlace))
+            .filter((t) => {
+              const f = new Date(t.fecha);
+              if (isNaN(f) || ahora - f > (Number(d.horas) || 72) * 3600000) return false;
+              // "El juego es hoy" deja de ser cierto al día siguiente
+              return dia(f) === dia(ahora) || !/(^|[^a-záéíóúñ])(hoy|mañana|esta (noche|tarde|mañana))([^a-záéíóúñ]|$)/i.test(t.titulo);
+            })
+            // Mérida primero; luego, de lo más nuevo a lo más viejo
+            .sort((a, b) => (b.region === 'merida') - (a.region === 'merida') || new Date(b.fecha) - new Date(a.fecha))
+            .slice(0, Number(d.max) || 10);
+        } catch (e) {
+          return []; // sin titulares: pasan solo anunciantes y avisos
+        } finally {
+          clearTimeout(reloj);
+        }
+      };
+
+      const titulares = (await cargar()).map((t) => item(t, JSON.parse(d.regiones || '{}')));
+      if (!titulares.length && !anuncios.length) { c.hidden = true; return; }
+      if (titulares.length) c.querySelector('[data-cint-etiqueta]').textContent = d.etiqueta;
+
+      // Reparte los anuncios entre los titulares, a la misma distancia unos de otros
+      const todo = titulares.map((el, i) => ({ el, pos: (i + 0.5) / titulares.length }))
+        .concat(anuncios.map((el, i) => ({ el, pos: (i + 1) / anuncios.length })))
+        .sort((a, b) => a.pos - b.pos);
+      lista.replaceChildren(...todo.map((x) => x.el));
+
+      const armar = () => {
+        pista.querySelectorAll('[data-cint-copia]').forEach((e) => e.remove());
+        c.classList.toggle('anda', !quieto.matches);
+        c.querySelector('[data-cint-pausa]').hidden = quieto.matches;
+        if (quieto.matches) return; // sin movimiento: la franja se desliza con el dedo o el mouse
+        const ancho = lista.getBoundingClientRect().width;
+        for (let i = 0, n = Math.ceil(ventana.clientWidth / ancho); i < n; i++) {
+          const copia = lista.cloneNode(true);
+          copia.removeAttribute('data-cint-lista');
+          copia.setAttribute('data-cint-copia', '');
+          copia.setAttribute('aria-hidden', 'true');
+          copia.querySelectorAll('a').forEach((a) => { a.tabIndex = -1; });
+          pista.append(copia);
+        }
+        pista.style.setProperty('--ancho', `${ancho}px`);
+        pista.style.setProperty('--dura', `${ancho / (Number(d.velocidad) || 60)}s`);
+      };
+      armar();
+      if (document.fonts?.ready) document.fonts.ready.then(armar); // la letra de la página cambia el ancho
+      quieto.addEventListener('change', armar);
+      let espera;
+      let anchoPantalla = innerWidth;
+      addEventListener('resize', () => {
+        if (innerWidth === anchoPantalla) return; // en celular, la barra del navegador cambia solo el alto
+        anchoPantalla = innerWidth;
+        clearTimeout(espera);
+        espera = setTimeout(armar, 200);
+      });
+      // Al llegar con el teclado a un enlace, la pista salta hasta él para que se vea
+      ventana.addEventListener('focusin', (e) => {
+        const anim = pista.getAnimations()[0];
+        const li = e.target.closest('.cint-item');
+        if (!anim || !li || !e.target.matches(':focus-visible')) return;
+        anim.currentTime = ((li.offsetLeft - lista.offsetLeft) / (Number(d.velocidad) || 60)) * 1000;
+        ventana.scrollLeft = 0;
+      });
+
+      const boton = c.querySelector('[data-cint-pausa]');
+      boton.addEventListener('click', () => {
+        const detenido = c.classList.toggle('detenido');
+        boton.title = detenido ? 'Seguir' : 'Detener';
+        boton.setAttribute('aria-label', detenido ? 'Poner a andar el cintillo' : 'Detener el cintillo');
+      });
+    };
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', iniciar);
+    else iniciar();
+  })();
+</script>

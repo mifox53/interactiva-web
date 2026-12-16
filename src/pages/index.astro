@@ -1,6 +1,7 @@
 ---
 import { getCollection } from 'astro:content';
 import Base from '../layouts/Base.astro';
+import Cintillo from '../componentes/Cintillo.astro';
 import EspacioPatrocinante from '../componentes/EspacioPatrocinante.astro';
 import TarjetaNoticia from '../componentes/TarjetaNoticia.astro';
 import FichaArtista from '../componentes/FichaArtista.astro';
@@ -53,6 +54,8 @@ const enPortada = artistas.slice(0, EN_PORTADA);
 const fichasLibres = enPortada.length % 4 === 0 ? 0 : 4 - (enPortada.length % 4);
 ---
 <Base>
+  <Cintillo />
+
   <!-- ============ PORTADA ============ -->
   <div class="hero" id="inicio">
     <div class="wrap">
