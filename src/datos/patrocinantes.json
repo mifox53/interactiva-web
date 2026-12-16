@@ -97,6 +97,25 @@
       "desde": "",
       "hasta": "",
       "activo": true
+    },
+    {
+      "id": "eco-hogar",
+      "nombre": "Eco Hogar",
+      "categoria": "Ferretería y mueblería",
+      "nivel": "",
+      "lema": "",
+      "direccion": "",
+      "logo": "/img/patrocinantes/eco-hogar.jpg",
+      "enlace": "https://www.instagram.com/reel/Dfi4zZDufpH/",
+      "video": "",
+      "espacios": [
+        "menu",
+        "franja",
+        "directorio"
+      ],
+      "desde": "",
+      "hasta": "",
+      "activo": true
     }
   ]
 }
