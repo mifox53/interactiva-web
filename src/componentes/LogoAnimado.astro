@@ -1,0 +1,145 @@
+---
+// Logo animado: cada cierto tiempo, el logo de un patrocinante entra por arriba de la pantalla, se queda
+// bailando unos segundos con su lema y sale por abajo. Solo en la portada.
+// Salen los patrocinantes con "animado" en `espacios` (src/datos/patrocinantes.json); si hay varios, se turnan.
+// Los tiempos están en espacios.animado. El lugar, la entrada y el baile cambian al azar cada vez.
+// - Pasa por detrás del menú, de la barra de la radio y de Artie, y esquiva los botones de la portada.
+// - Al poner el mouse encima se detiene; al tocarlo abre el enlace; con la × no sale más en esa visita.
+// - Con las animaciones apagadas en el equipo, aparece quieto y se va. Si la persona puso a andar el
+//   cintillo con ▶, este también se mueve.
+import datos from '../datos/patrocinantes.json';
+const def = datos.espacios.animado;
+const lista = def ? datos.patrocinantes.filter((p) => p.activo && p.espacios.includes('animado')) : [];
+---
+{lista.length > 0 && (
+  <div class="lanim-capa" data-lanim data-primero={def.primeroSegundos} data-min={def.cadaSegundos[0]} data-max={def.cadaSegundos[1]} data-dura={def.duraSegundos} aria-hidden="true">
+    {/* aria-hidden: es un adorno; el mismo enlace está en la tira de logos para lectores de pantalla y teclado */}
+    {lista.map((p) => (
+      <div class="lanim" data-lanim-logo data-desde={p.desde} data-hasta={p.hasta} style={p.color ? `--c:${p.color}` : undefined} hidden>
+        <div class="lanim-baile">
+          <a href={p.enlace} target="_blank" rel="noopener sponsored" tabindex="-1" data-patrocinante={p.id} draggable="false">
+            <img src={p.logo} alt="" width="132" height="132" draggable="false" />
+            {p.lema && <strong>{p.lema}</strong>}
+            <small>Publicidad</small>
+          </a>
+          <button type="button" tabindex="-1" title="No mostrar más" data-lanim-cerrar>×</button>
+        </div>
+      </div>
+    ))}
+  </div>
+)}
+
+<style>
+  .lanim-capa{position:fixed;inset:0;z-index:35;overflow:hidden;pointer-events:none}
+  .lanim{position:absolute;left:0;top:0;width:184px;will-change:transform}
+  .lanim-baile{position:relative;pointer-events:auto;will-change:transform}
+  .lanim a{display:flex;flex-direction:column;align-items:center;gap:9px;-webkit-user-select:none;user-select:none}
+  .lanim img{width:132px;height:132px;object-fit:cover;border-radius:30px;background:#fff;
+    box-shadow:0 0 0 3px var(--c,var(--cyan)),0 18px 44px -10px rgba(0,0,0,.75),0 0 46px -6px var(--c,var(--cyan))}
+  .lanim strong{max-width:100%;padding:7px 14px;border-radius:16px;background:var(--c,var(--cyan));color:#14120a;font-size:.86rem;font-weight:800;line-height:1.2;text-align:center;text-wrap:balance;box-shadow:0 10px 24px -8px rgba(0,0,0,.7)}
+  .lanim small{padding:1px 8px;border-radius:999px;background:rgba(6,7,22,.82);color:var(--mut);font-size:.64rem}
+  .lanim button{position:absolute;top:-12px;right:10px;width:30px;height:30px;border-radius:50%;background:rgba(6,7,22,.92);border:1px solid var(--line);color:var(--txt);font-size:1.05rem;line-height:1;display:grid;place-items:center}
+  @media (max-width:600px){
+    .lanim{width:140px}
+    .lanim img{width:96px;height:96px;border-radius:24px}
+    .lanim strong{font-size:.76rem;padding:6px 10px}
+    .lanim button{right:6px}
+  }
+</style>
+
+<script is:inline>
+  (function () {
+    const iniciar = () => {
+      const capa = document.querySelector('[data-lanim]');
+      if (!capa) return;
+      const logos = [...capa.querySelectorAll('[data-lanim-logo]')]; // Base.astro ya quitó los vencidos
+      if (!logos.length) return;
+      const leer = (almacen, clave) => { try { return window[almacen].getItem(clave); } catch (e) { return null; } };
+      if (leer('sessionStorage', 'logo-animado') === 'no') return;
+
+      const d = capa.dataset;
+      const reducido = matchMedia('(prefers-reduced-motion: reduce)');
+      const seMueve = () => !reducido.matches || leer('localStorage', 'cintillo-mover') === '1';
+      const azar = (a, b) => a + Math.random() * (b - a);
+      const dura = (Number(d.dura) || 9) * 1000;
+      let turno = Math.floor(Math.random() * logos.length);
+      let reloj;
+      let cerrado = false;
+      const programar = (s) => { clearTimeout(reloj); if (!cerrado) reloj = setTimeout(lanzar, s * 1000); };
+      const siguiente = () => programar(azar(Number(d.min) || 25, Number(d.max) || 45));
+
+      // Un lugar al azar que no tape los botones de la portada, si están a la vista
+      const lugar = (ancho) => {
+        const margen = 22; // espacio para el vaivén
+        const max = innerWidth - ancho - margen;
+        const botones = [...(document.querySelector('#inicio .hero-acc')?.children || [])].map((b) => b.getBoundingClientRect());
+        let min = margen;
+        if (botones.some((b) => b.bottom > 0 && b.top < innerHeight)) {
+          const derecha = Math.max(...botones.map((b) => b.right));
+          min = Math.min(derecha + margen, max);
+        }
+        return azar(min, Math.max(min, max));
+      };
+
+      const bailes = [
+        // se mece
+        [{ transform: 'rotate(0)' }, { transform: 'translateX(-14px) rotate(-8deg)' }, { transform: 'translateX(14px) rotate(8deg)' }, { transform: 'translateX(-10px) rotate(-6deg)' }, { transform: 'translateX(10px) rotate(6deg)' }, { transform: 'rotate(0)' }],
+        // late
+        [{ transform: 'scale(1)' }, { transform: 'scale(1.13) rotate(-3deg)' }, { transform: 'scale(.97)' }, { transform: 'scale(1.13) rotate(3deg)' }, { transform: 'scale(.97)' }, { transform: 'scale(1)' }],
+        // da una vuelta como moneda
+        [{ transform: 'perspective(700px) rotateY(0)' }, { transform: 'perspective(700px) rotateY(0) translateY(-10px)', offset: 0.3 }, { transform: 'perspective(700px) rotateY(360deg) translateY(-10px)', offset: 0.62 }, { transform: 'perspective(700px) rotateY(360deg)' }],
+      ];
+
+      function lanzar() {
+        // No molesta si la pestaña está oculta o si la persona está conversando con Artie
+        if (document.hidden || document.querySelector('[data-mascota][data-estado="chat"]')) return programar(6);
+        const el = logos[turno = (turno + 1) % logos.length];
+        const baile = el.querySelector('.lanim-baile');
+        el.hidden = false;
+        const alto = el.offsetHeight;
+        const x = lugar(el.offsetWidth);
+        const radio = document.getElementById('en-vivo')?.offsetHeight || 0;
+        const menu = document.querySelector('header')?.offsetHeight || 0;
+        const libre = innerHeight - radio - menu;
+        const medio = menu + Math.max(14, Math.min((libre - alto) * azar(0.3, 0.6), libre - alto - 14));
+        const terminar = () => { el.hidden = true; siguiente(); };
+
+        if (!seMueve()) {
+          // Sin movimiento: aparece en su sitio, se queda un momento y se va (si el mouse está encima, espera)
+          el.style.transform = `translate(${x}px,${medio}px)`;
+          const irse = () => (el.matches(':hover') ? setTimeout(irse, 1500) : terminar());
+          setTimeout(irse, dura);
+          return;
+        }
+        el.style.transform = '';
+        const lado = azar(-1, 1) * Math.min(90, innerWidth * 0.1);
+        const t = (px, py, r = 0) => `translate(${px}px,${py}px) rotate(${r}deg)`;
+        const viaje = el.animate([
+          { transform: t(x + lado, -alto - 20, lado / 5), easing: 'cubic-bezier(.3,.7,.4,1)' },
+          { transform: t(x, medio + 26), offset: 0.12, easing: 'ease-in-out' },
+          { transform: t(x, medio - 10), offset: 0.17, easing: 'ease-in-out' },
+          { transform: t(x, medio), offset: 0.21, easing: 'linear' },
+          { transform: t(x, medio + 12), offset: 0.8, easing: 'cubic-bezier(.5,-.25,.85,.6)' },
+          { transform: t(x - lado, innerHeight + 10, -lado / 4) },
+        ], { duration: dura, fill: 'both' });
+        const danza = baile.animate(bailes[Math.floor(Math.random() * bailes.length)], { delay: dura * 0.22, duration: dura * 0.27, iterations: 2, easing: 'ease-in-out' });
+        const parar = () => { viaje.pause(); danza.pause(); };
+        const seguir = () => { if (viaje.playState === 'paused') viaje.play(); if (danza.playState === 'paused') danza.play(); };
+        baile.onpointerenter = (e) => { if (e.pointerType === 'mouse') parar(); };
+        baile.onpointerleave = seguir;
+        viaje.onfinish = () => { viaje.cancel(); danza.cancel(); terminar(); };
+      }
+
+      capa.addEventListener('click', (e) => {
+        if (!e.target.closest('[data-lanim-cerrar]')) return;
+        cerrado = true;
+        clearTimeout(reloj);
+        capa.remove();
+        try { sessionStorage.setItem('logo-animado', 'no'); } catch (err) {}
+      });
+      programar(Number(d.primero) || 5);
+    };
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', iniciar);
+    else iniciar();
+  })();
+</script>

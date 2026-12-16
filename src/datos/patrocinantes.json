@@ -19,6 +19,12 @@
     "menu": {
       "titulo": "Patrocinan",
       "casillaLibre": true
+    },
+    "animado": {
+      "titulo": "Logo animado",
+      "primeroSegundos": 5,
+      "cadaSegundos": [25, 45],
+      "duraSegundos": 9
     }
   },
   "patrocinantes": [
@@ -116,6 +122,27 @@
         "menu",
         "franja",
         "directorio",
+        "cintillo"
+      ],
+      "desde": "",
+      "hasta": "",
+      "activo": true
+    },
+    {
+      "id": "weppa",
+      "nombre": "Weppa",
+      "categoria": "Compras en cuotas",
+      "nivel": "",
+      "lema": "Llévatelo ya y paga en cuotas",
+      "direccion": "",
+      "logo": "/img/patrocinantes/weppa.jpg",
+      "color": "#fdc93b",
+      "enlace": "https://www.instagram.com/reel/DfsdirEBr5C/",
+      "video": "",
+      "espacios": [
+        "animado",
+        "menu",
+        "franja",
         "cintillo"
       ],
       "desde": "",

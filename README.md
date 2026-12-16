@@ -78,9 +78,12 @@ Instalación, token y filtro por hashtag: `vps/instagram-feed/README.md`.
 
 Cada patrocinante tiene:
 
-- `espacios`: dónde aparece (`menu`, `vip`, `premium`, `franja`, `directorio`, `cintillo`). `menu` es la
+- `espacios`: dónde aparece (`menu`, `vip`, `premium`, `franja`, `directorio`, `cintillo`,
+  `animado`). `menu` es la
   tira de mini logos debajo del menú, en todas las páginas; su título y la casilla "Tu logo aquí" están
-  en `espacios.menu`. `cintillo` es la franja que pasa en la portada (ver abajo).
+  en `espacios.menu`. `cintillo` es la franja que pasa en la portada y
+  `animado`, el logo que entra por arriba y sale por abajo (ver abajo).
+- `color` (opcional): color del brillo y del lema en el logo animado, por ejemplo `#fdc93b`.
 - `desde` / `hasta` (formato `2026-12-31`): entra y sale solo en esas fechas. Vacío = sin límite.
 - `lema`, `direccion`, `video` (opcionales): se muestran en la ficha del directorio.
 - `activo`: `false` lo saca sin borrarlo.
@@ -106,6 +109,17 @@ Se cambia en `src/datos/cintillo.json`: `etiqueta` (el letrero), `velocidad`, ca
 `activo: false` para quitarlo. Si los titulares no cargan, pasan solo anunciantes y avisos. Se detiene
 con el mouse encima o con el botón de pausa. A quien tiene apagadas las animaciones en su equipo (en
 Windows, «Efectos de animación») le avanza por pasos, sin deslizarse, y con el botón ▶ lo pone a andar.
+
+## Logo animado
+
+En la portada, cada cierto tiempo el logo de un patrocinante entra por arriba, se queda bailando unos
+segundos con su `lema` y sale por abajo. El lugar, la entrada y el baile cambian al azar. Salen los que
+tengan `animado` en `espacios`; si hay varios, se turnan. Los tiempos están en `espacios.animado`:
+`primeroSegundos` (primera vez), `cadaSegundos` (mínimo y máximo entre uno y otro) y `duraSegundos`.
+
+Pasa por detrás del menú, la radio y Artie, y esquiva los botones de la portada. Con el mouse encima se
+detiene, al tocarlo abre el enlace y con la × no sale más en esa visita. A quien tiene apagadas las
+animaciones en su equipo le aparece quieto, salvo que haya puesto a andar el cintillo con ▶.
 
 ## Artie (mascota y asistente)
 
