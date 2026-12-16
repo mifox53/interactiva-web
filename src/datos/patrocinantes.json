@@ -23,7 +23,6 @@
     "animado": {
       "titulo": "Logo animado",
       "primeroSegundos": 5,
-      "cadaSegundos": [25, 45],
       "duraSegundos": 9
     }
   },

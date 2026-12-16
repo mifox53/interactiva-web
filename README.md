@@ -112,13 +112,17 @@ Windows, «Efectos de animación») le avanza por pasos, sin deslizarse, y con e
 
 ## Logo animado
 
-En la portada, cada cierto tiempo el logo de un patrocinante entra por arriba, se queda bailando unos
-segundos con su `lema` y sale por abajo. El lugar, la entrada y el baile cambian al azar. Salen los que
-tengan `animado` en `espacios`; si hay varios, se turnan. Los tiempos están en `espacios.animado`:
-`primeroSegundos` (primera vez), `cadaSegundos` (mínimo y máximo entre uno y otro) y `duraSegundos`.
+La primera vez que una persona abre la portada, el logo de un patrocinante entra por arriba, se queda
+bailando unos segundos con su `lema` y sale por abajo. **Sale una sola vez por persona**: queda anotado en
+su navegador (`logo-animado-visto-<id>`), así que volvería a salirle solo en otro equipo o navegador, en
+modo incógnito o si borra los datos del sitio. Para probarlo, abrir la portada en una ventana de incógnito.
+
+Salen los que tengan `animado` en `espacios`; si hay varios, sale uno cada vez que se abre la portada,
+hasta haberlos visto todos una vez. El lugar, la entrada y el baile son al azar. Los tiempos están en
+`espacios.animado`: `primeroSegundos` (cuánto espera para salir) y `duraSegundos`.
 
 Pasa por detrás del menú, la radio y Artie, y esquiva los botones de la portada. Con el mouse encima se
-detiene, al tocarlo abre el enlace y con la × no sale más en esa visita. A quien tiene apagadas las
+detiene, al tocarlo abre el enlace y con la × se quita (y no sale otro en esa visita). A quien tiene apagadas las
 animaciones en su equipo le aparece quieto, salvo que haya puesto a andar el cintillo con ▶.
 
 ## Artie (mascota y asistente)
