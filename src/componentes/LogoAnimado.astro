@@ -1,12 +1,13 @@
 ---
-// Logo animado: la primera vez que una persona abre la portada, el logo de un patrocinante entra por arriba
-// de la pantalla, se queda bailando unos segundos con su lema y sale por abajo. No se repite: queda anotado
-// en su navegador (localStorage, `logo-animado-visto-<id>`).
-// Salen los patrocinantes con "animado" en `espacios` (src/datos/patrocinantes.json); si hay varios, sale uno
-// cada vez que se abre la portada, hasta que la persona los haya visto todos una vez.
-// Los tiempos están en espacios.animado. El lugar, la entrada y el baile son al azar.
+// Logo animado: una vez al día a cada persona, al abrir la portada, el logo de un patrocinante entra por arriba
+// de la pantalla, se queda bailando unos segundos con su lema y sale por abajo. El día y el último logo que
+// salió quedan anotados en su navegador (localStorage, `logo-animado`).
+// Salen los patrocinantes con "animado" en `espacios` (src/datos/patrocinantes.json); si hay varios, se turnan:
+// uno cada día. Los tiempos están en espacios.animado. El lugar, la entrada y el baile son al azar.
+// - Espera a que se cierre el saludo de Artie. Si la persona no lo cierra, sale igual a los
+//   `esperaArtieSegundos`, en un sitio donde el saludo no lo tape.
 // - Pasa por detrás del menú, de la barra de la radio y de Artie, y esquiva los botones de la portada.
-// - Al poner el mouse encima se detiene; al tocarlo abre el enlace; con la × no sale más en esa visita.
+// - Al poner el mouse encima se detiene; al tocarlo abre el enlace; con la × se quita hasta el otro día.
 // - Con las animaciones apagadas en el equipo, aparece quieto y se va. Si la persona puso a andar el
 //   cintillo con ▶, este también se mueve.
 import datos from '../datos/patrocinantes.json';
@@ -14,7 +15,7 @@ const def = datos.espacios.animado;
 const lista = def ? datos.patrocinantes.filter((p) => p.activo && p.espacios.includes('animado')) : [];
 ---
 {lista.length > 0 && (
-  <div class="lanim-capa" data-lanim data-primero={def.primeroSegundos} data-dura={def.duraSegundos} aria-hidden="true">
+  <div class="lanim-capa" data-lanim data-primero={def.primeroSegundos} data-espera={def.esperaArtieSegundos} data-dura={def.duraSegundos} aria-hidden="true">
     {/* aria-hidden: es un adorno; el mismo enlace está en la tira de logos para lectores de pantalla y teclado */}
     {lista.map((p) => (
       <div class="lanim" data-lanim-logo={p.id} data-desde={p.desde} data-hasta={p.hasta} style={p.color ? `--c:${p.color}` : undefined} hidden>
@@ -24,7 +25,7 @@ const lista = def ? datos.patrocinantes.filter((p) => p.activo && p.espacios.inc
             {p.lema && <strong>{p.lema}</strong>}
             <small>Publicidad</small>
           </a>
-          <button type="button" tabindex="-1" title="No mostrar más" data-lanim-cerrar>×</button>
+          <button type="button" tabindex="-1" title="Cerrar" data-lanim-cerrar>×</button>
         </div>
       </div>
     ))}
@@ -56,23 +57,27 @@ const lista = def ? datos.patrocinantes.filter((p) => p.activo && p.espacios.inc
       if (!capa) return;
       const logos = [...capa.querySelectorAll('[data-lanim-logo]')]; // Base.astro ya quitó los vencidos
       if (!logos.length) return;
-      const leer = (almacen, clave) => { try { return window[almacen].getItem(clave); } catch (e) { return null; } };
-      if (leer('sessionStorage', 'logo-animado') === 'no') return;
+      const leer = (clave) => { try { return localStorage.getItem(clave); } catch (e) { return null; } };
+
+      // Una vez al día por persona (el día de su reloj). Se guarda "día|id" del último que salió
+      const hoy = () => { const f = new Date(); return [f.getFullYear(), f.getMonth() + 1, f.getDate()].join('-'); };
+      const ultimo = () => (leer('logo-animado') || '').split('|');
+      if (ultimo()[0] === hoy()) return;
 
       const d = capa.dataset;
       const reducido = matchMedia('(prefers-reduced-motion: reduce)');
-      const seMueve = () => !reducido.matches || leer('localStorage', 'cintillo-mover') === '1';
+      const seMueve = () => !reducido.matches || leer('cintillo-mover') === '1';
       const azar = (a, b) => a + Math.random() * (b - a);
       const dura = (Number(d.dura) || 9) * 1000;
       const programar = (s) => setTimeout(lanzar, s * 1000);
 
-      // Cada logo sale una sola vez por persona
-      const clave = (el) => 'logo-animado-visto-' + el.dataset.lanimLogo;
-      const sinVer = () => logos.filter((el) => leer('localStorage', clave(el)) !== '1');
-      if (!sinVer().length) return;
+      // Artie: "oculto" (todavía no saluda) -> "abierto" (saludo) -> "mini" o "chat"
+      const artie = document.querySelector('[data-mascota]');
+      const maximo = Number(d.espera) || 15;
+      let esperado = 0;
 
-      // Un lugar al azar que no tape los botones de la portada, si están a la vista
-      const lugar = (ancho) => {
+      // Un lugar al azar que no tape los botones de la portada, si están a la vista, ni quede detrás del saludo
+      const lugar = (ancho, saludo) => {
         const margen = 22; // espacio para el vaivén
         const max = innerWidth - ancho - margen;
         const botones = [...(document.querySelector('#inicio .hero-acc')?.children || [])].map((b) => b.getBoundingClientRect());
@@ -81,7 +86,8 @@ const lista = def ? datos.patrocinantes.filter((p) => p.activo && p.espacios.inc
           const derecha = Math.max(...botones.map((b) => b.right));
           min = Math.min(derecha + margen, max);
         }
-        return azar(min, Math.max(min, max));
+        const izquierda = saludo ? saludo.left - ancho - margen : max;
+        return azar(min, izquierda >= min ? Math.min(max, izquierda) : Math.max(min, max));
       };
 
       const bailes = [
@@ -95,18 +101,25 @@ const lista = def ? datos.patrocinantes.filter((p) => p.activo && p.espacios.inc
 
       function lanzar() {
         // No molesta si la pestaña está oculta o si la persona está conversando con Artie
-        if (document.hidden || document.querySelector('[data-mascota][data-estado="chat"]')) return programar(6);
-        const faltan = sinVer(); // se mira otra vez: pudo haber salido en otra pestaña
-        if (!faltan.length) return;
-        const el = faltan[Math.floor(Math.random() * faltan.length)];
-        try { localStorage.setItem(clave(el), '1'); } catch (e) {}
+        const estado = artie?.dataset.estado;
+        if (document.hidden || estado === 'chat') return programar(6);
+        if ((estado === 'oculto' || estado === 'abierto') && esperado++ < maximo) return programar(1);
+
+        const [dia, id] = ultimo(); // se mira otra vez: pudo haber salido en otra pestaña
+        if (dia === hoy()) return;
+        const previo = logos.findIndex((l) => l.dataset.lanimLogo === id);
+        const el = logos[previo < 0 ? Math.floor(Math.random() * logos.length) : (previo + 1) % logos.length];
+        try { localStorage.setItem('logo-animado', hoy() + '|' + el.dataset.lanimLogo); } catch (e) {}
         const baile = el.querySelector('.lanim-baile');
         el.hidden = false;
         const alto = el.offsetHeight;
-        const x = lugar(el.offsetWidth);
+        const saludo = estado === 'abierto' ? artie.querySelector('.masc-globo').getBoundingClientRect() : null;
+        const x = lugar(el.offsetWidth, saludo);
         const radio = document.getElementById('en-vivo')?.offsetHeight || 0;
         const menu = document.querySelector('header')?.offsetHeight || 0;
-        const libre = innerHeight - radio - menu;
+        // En el celular el saludo ocupa todo el ancho: el logo baila por encima de él
+        const piso = saludo && x + el.offsetWidth > saludo.left ? saludo.top : innerHeight - radio;
+        const libre = piso - menu;
         const medio = menu + Math.max(14, Math.min((libre - alto) * azar(0.3, 0.6), libre - alto - 14));
         const terminar = () => capa.remove();
 
@@ -137,9 +150,7 @@ const lista = def ? datos.patrocinantes.filter((p) => p.activo && p.espacios.inc
       }
 
       capa.addEventListener('click', (e) => {
-        if (!e.target.closest('[data-lanim-cerrar]')) return;
-        capa.remove();
-        try { sessionStorage.setItem('logo-animado', 'no'); } catch (err) {}
+        if (e.target.closest('[data-lanim-cerrar]')) capa.remove();
       });
       programar(Number(d.primero) || 5);
     };
