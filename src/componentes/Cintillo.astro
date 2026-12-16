@@ -6,6 +6,8 @@
 //   3) Avisos propios de la emisora (cintillo.json -> avisos).
 // Si los titulares no cargan, pasan solo los anunciantes y avisos, con el nombre de la emisora de letrero.
 // Se detiene al pasar el mouse, al navegar con el teclado o con el botón de pausa.
+// A quien tiene apagadas las animaciones en su equipo no se le desliza: avanza por pasos, sin movimiento,
+// y con el botón puede ponerlo a deslizar (se recuerda en ese navegador).
 import cintillo from '../datos/cintillo.json';
 import titulares from '../datos/titulares.json';
 import patro from '../datos/patrocinantes.json';
@@ -77,14 +79,15 @@ const avisos = cintillo.avisos.filter((a) => a.texto);
   .cint-pausa:focus-visible{outline-offset:-3px}
   .cint-pausa svg{width:16px;height:16px;fill:var(--mut)}
   .cint-pausa:hover svg{fill:var(--txt)}
-  .cint-pausa .ico-seguir,.cintillo.detenido .cint-pausa .ico-pausa{display:none}
-  .cintillo.detenido .cint-pausa .ico-seguir{display:block}
+  .cint-pausa .ico-seguir,.cintillo.detenido .cint-pausa .ico-pausa,.cintillo.pasos .cint-pausa .ico-pausa{display:none}
+  .cintillo.detenido .cint-pausa .ico-seguir,.cintillo.pasos .cint-pausa .ico-seguir{display:block}
 
   /* Andando: la pista lleva copias de la lista y avanza justo el ancho de una, así la vuelta no se nota */
-  .cintillo.anda .cint-ventana{overflow:hidden}
-  .cintillo.anda .cint-pista{animation:cint-pasa var(--dura,90s) linear infinite;will-change:transform}
-  .cintillo.anda:has(.cint-ventana :focus-visible) .cint-pista,.cintillo.detenido .cint-pista{animation-play-state:paused}
-  @media (hover:hover){.cintillo.anda .cint-ventana:hover .cint-pista{animation-play-state:paused}}
+  .cintillo.anda .cint-ventana,.cintillo.pasos .cint-ventana{overflow:hidden}
+  /* !important: si la persona lo puso a andar con el botón, vale más que el apagado general de animaciones */
+  .cintillo.anda .cint-pista{animation:cint-pasa var(--dura,90s) linear infinite!important;will-change:transform}
+  .cintillo.anda:has(.cint-ventana :focus-visible) .cint-pista,.cintillo.detenido .cint-pista{animation-play-state:paused!important}
+  @media (hover:hover){.cintillo.anda .cint-ventana:hover .cint-pista{animation-play-state:paused!important}}
   @keyframes cint-pasa{to{transform:translateX(calc(-1 * var(--ancho)))}}
 
   @media (max-width:600px){
@@ -104,7 +107,11 @@ const avisos = cintillo.avisos.filter((a) => a.texto);
       const ventana = c.querySelector('[data-cint-ventana]');
       const pista = c.querySelector('[data-cint-pista]');
       const lista = c.querySelector('[data-cint-lista]');
+      const boton = c.querySelector('[data-cint-pausa]');
+      const velocidad = Number(d.velocidad) || 60;
       const quieto = matchMedia('(prefers-reduced-motion: reduce)');
+      let pidioMover = false; // la persona lo puso a andar aunque su equipo tenga apagadas las animaciones
+      try { pidioMover = localStorage.getItem('cintillo-mover') === '1'; } catch (e) {}
 
       // Anunciantes y avisos vigentes (Base.astro ya quitó los vencidos). Cada visita empieza por uno distinto.
       const fijos = [...lista.querySelectorAll('[data-cint-fijo]')];
@@ -164,13 +171,29 @@ const avisos = cintillo.avisos.filter((a) => a.texto);
         .sort((a, b) => a.pos - b.pos);
       lista.replaceChildren(...todo.map((x) => x.el));
 
+      // Avance por pasos: salta al siguiente elemento; si uno no cabe (celular), lo muestra por partes
+      let paradas = [0];
+      let parada = 0;
+      const irA = (x) => { pista.style.transform = x ? `translateX(${-x}px)` : ''; };
+      setInterval(() => {
+        if (!c.classList.contains('pasos') || document.hidden || ventana.matches(':hover') || ventana.querySelector(':focus-visible')) return;
+        parada = (parada + 1) % paradas.length;
+        irA(paradas[parada]);
+      }, 4500);
+
+      const rotular = () => {
+        const anda = c.classList.contains('anda') && !c.classList.contains('detenido');
+        boton.title = anda ? 'Detener' : 'Poner a andar';
+        boton.setAttribute('aria-label', anda ? 'Detener el cintillo' : 'Poner a andar el cintillo');
+      };
       const armar = () => {
         pista.querySelectorAll('[data-cint-copia]').forEach((e) => e.remove());
-        c.classList.toggle('anda', !quieto.matches);
-        c.querySelector('[data-cint-pausa]').hidden = quieto.matches;
-        if (quieto.matches) return; // sin movimiento: la franja se desliza con el dedo o el mouse
+        const desliza = !quieto.matches || pidioMover;
+        c.classList.toggle('anda', desliza);
+        c.classList.toggle('pasos', !desliza);
         const ancho = lista.getBoundingClientRect().width;
-        for (let i = 0, n = Math.ceil(ventana.clientWidth / ancho); i < n; i++) {
+        const cabe = ventana.clientWidth;
+        for (let i = 0, n = Math.ceil(cabe / ancho); i < n; i++) {
           const copia = lista.cloneNode(true);
           copia.removeAttribute('data-cint-lista');
           copia.setAttribute('data-cint-copia', '');
@@ -179,7 +202,17 @@ const avisos = cintillo.avisos.filter((a) => a.texto);
           pista.append(copia);
         }
         pista.style.setProperty('--ancho', `${ancho}px`);
-        pista.style.setProperty('--dura', `${ancho / (Number(d.velocidad) || 60)}s`);
+        pista.style.setProperty('--dura', `${ancho / velocidad}s`);
+        paradas = [...lista.children].flatMap((li) => {
+          const x = li.offsetLeft - lista.offsetLeft;
+          const partes = [x];
+          while (x + li.offsetWidth - partes.at(-1) > cabe) partes.push(partes.at(-1) + cabe * 0.75);
+          return partes;
+        });
+        parada = 0;
+        irA(0);
+        boton.hidden = false;
+        rotular();
       };
       armar();
       if (document.fonts?.ready) document.fonts.ready.then(armar); // la letra de la página cambia el ancho
@@ -194,18 +227,25 @@ const avisos = cintillo.avisos.filter((a) => a.texto);
       });
       // Al llegar con el teclado a un enlace, la pista salta hasta él para que se vea
       ventana.addEventListener('focusin', (e) => {
-        const anim = pista.getAnimations()[0];
         const li = e.target.closest('.cint-item');
-        if (!anim || !li || !e.target.matches(':focus-visible')) return;
-        anim.currentTime = ((li.offsetLeft - lista.offsetLeft) / (Number(d.velocidad) || 60)) * 1000;
+        if (!li || !e.target.matches(':focus-visible')) return;
+        const x = li.offsetLeft - lista.offsetLeft;
+        const anim = pista.getAnimations()[0];
+        if (anim) anim.currentTime = (x / velocidad) * 1000;
+        else { parada = paradas.indexOf(x); irA(x); }
         ventana.scrollLeft = 0;
       });
 
-      const boton = c.querySelector('[data-cint-pausa]');
       boton.addEventListener('click', () => {
-        const detenido = c.classList.toggle('detenido');
-        boton.title = detenido ? 'Seguir' : 'Detener';
-        boton.setAttribute('aria-label', detenido ? 'Poner a andar el cintillo' : 'Detener el cintillo');
+        if (c.classList.contains('pasos')) {
+          pidioMover = true;
+          armar();
+        } else {
+          c.classList.toggle('detenido');
+          if (quieto.matches) pidioMover = !c.classList.contains('detenido');
+        }
+        if (quieto.matches) try { localStorage.setItem('cintillo-mover', pidioMover ? '1' : '0'); } catch (e) {}
+        rotular();
       });
     };
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', iniciar);

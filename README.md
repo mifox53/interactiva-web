@@ -104,8 +104,8 @@ Franja de la portada que pasa de derecha a izquierda, debajo de los logos. Mezcl
 
 Se cambia en `src/datos/cintillo.json`: `etiqueta` (el letrero), `velocidad`, cantidades, `avisos` y
 `activo: false` para quitarlo. Si los titulares no cargan, pasan solo anunciantes y avisos. Se detiene
-con el mouse encima o con el botón de pausa; a quien tiene desactivadas las animaciones en su equipo
-le sale quieto y lo desliza a mano.
+con el mouse encima o con el botón de pausa. A quien tiene apagadas las animaciones en su equipo (en
+Windows, «Efectos de animación») le avanza por pasos, sin deslizarse, y con el botón ▶ lo pone a andar.
 
 ## Artie (mascota y asistente)
 
