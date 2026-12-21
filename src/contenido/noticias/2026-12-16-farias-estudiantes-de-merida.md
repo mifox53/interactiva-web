@@ -8,7 +8,7 @@ resumen: "El exseleccionador de la Vinotinto dirigirá al equipo merideño en la
 fuenteNombre: "Balonazos"
 fuenteUrl: "https://www.balonazos.com/estudiantes-de-merida-presento-a-cesar-farias-como-nuevo-director-tecnico-para-la-temporada-2027/"
 destacada: true
-borrador: true
+borrador: false
 ---
 
 Estudiantes de Mérida ya tiene técnico para 2027: César Farías, presentado el miércoles 16 de diciembre

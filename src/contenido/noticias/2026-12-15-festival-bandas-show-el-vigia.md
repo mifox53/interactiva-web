@@ -8,7 +8,7 @@ resumen: "La Banda Show Colegio Santa Teresita ganó el III Festival de Bandas S
 fuenteNombre: "Diario Frontera"
 fuenteUrl: "https://fronteradigital.com.ve/entrada/77937"
 destacada: false
-borrador: true
+borrador: false
 ---
 
 El Vigía vivió el martes 15 de diciembre su III Festival de Bandas Show, en el gimnasio de boxeo José Luis

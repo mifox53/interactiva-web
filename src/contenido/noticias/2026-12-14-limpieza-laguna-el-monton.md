@@ -8,7 +8,7 @@ resumen: "Escolares, docentes, senderistas y voluntarios recogieron 15 kilos de 
 fuenteNombre: "Comunicación Continua"
 fuenteUrl: "https://comunicacioncontinua.com/realizan-saneamiento-ambiental-en-laguna-el-monton-gavidia/"
 destacada: false
-borrador: true
+borrador: false
 ---
 
 Por el Día Internacional de las Montañas, alumnos de quinto y sexto grado de la Escuela José Nicomedes
