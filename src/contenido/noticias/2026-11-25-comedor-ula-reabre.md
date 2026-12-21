@@ -8,7 +8,7 @@ resumen: "La Universidad de Los Andes reactivó su comedor en la sede de Los Cho
 fuenteNombre: "Diario de Los Andes"
 fuenteUrl: "https://diariodelosandes.com/reactivan-comedor-de-la-ula-en-merida-tras-anos-cerrado/"
 destacada: false
-borrador: true
+borrador: false
 ---
 
 Después de ocho años cerrado, el comedor de la Universidad de Los Andes volvió a funcionar en la sede de

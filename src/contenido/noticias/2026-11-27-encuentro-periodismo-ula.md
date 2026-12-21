@@ -8,7 +8,7 @@ resumen: "El encuentro «Encontrarnos», de la Escuela de Comunicación Social d
 fuenteNombre: "Diario de Los Andes"
 fuenteUrl: "https://diariodelosandes.com/la-universidad-de-los-andes-convierte-a-merida-en-el-centro-del-debate-sobre-el-futuro-del-periodismo-regional/"
 destacada: false
-borrador: true
+borrador: false
 ---
 
 Con foros y talleres en el rectorado de la Universidad de Los Andes, en Mérida, el encuentro

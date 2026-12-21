@@ -8,7 +8,7 @@ resumen: "El Observatorio Astronómico Nacional recibirá visitantes de 3:00 a 7
 fuenteNombre: "MINCYT"
 fuenteUrl: "https://mincyt.gob.ve/observatorio-astronomico-nacional-abrira-publico-temporada-decembrina/"
 destacada: true
-borrador: true
+borrador: false
 ---
 
 El Observatorio Astronómico Nacional, en Llano del Hato, a 3.600 metros sobre el nivel del mar, abrirá

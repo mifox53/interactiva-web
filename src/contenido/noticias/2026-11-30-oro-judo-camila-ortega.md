@@ -8,7 +8,7 @@ resumen: "La judoca merideña Camila Ortega ganó la medalla de oro en la divisi
 fuenteNombre: "Yvke Mundial"
 fuenteUrl: "https://radiomundial.com.ve/camila-ortega-gana-oro-en-judo-para-merida-en-los-juegos-nacionales-juveniles/"
 destacada: false
-borrador: true
+borrador: false
 ---
 
 Camila Ortega le dio a Mérida una medalla de oro en el judo de los XXII Juegos Deportivos Nacionales

@@ -8,7 +8,7 @@ resumen: "La merideña Mariana Suárez se colgó la plata en cama elástica, una
 fuenteNombre: "Diario de Los Andes"
 fuenteUrl: "https://diariodelosandes.com/jdnj-2026-mariana-suarez-conquisto-la-medalla-de-plata-en-cama-elastica-de-gimnasia/"
 destacada: true
-borrador: true
+borrador: false
 ---
 
 Mariana Suárez subió al segundo escalón del podio en la cama elástica, una de las pruebas de gimnasia de
