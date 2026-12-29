@@ -1,9 +1,12 @@
 ---
 // "Totalmente conectados": adorno de la portada. Íconos de redes alrededor de los artistas,
 // unidos a ellos con líneas. En reposo se ve suave; al pasar el mouse por los artistas
-// (o al cargar la página) se encienden. Es solo decorativo: no lleva enlaces.
-// Las redes reales de la emisora están en el pie (sitio.json -> redes).
+// (o al cargar la página) se encienden. Cada ícono abre la red de la emisora.
+// Los enlaces salen de sitio.json -> redes (y whatsapp). Si una red está vacía, su ícono lleva
+// al Instagram mientras tanto; al llenarla en sitio.json, el ícono pasa solo a la red correcta.
+import sitio from '../datos/sitio.json';
 import { iconos } from '../lib/iconos.js';
+import { wa } from '../lib/util.js';
 
 // Posición de cada ícono dentro de la escena (en %) y a qué tarjeta se conecta (centro aproximado)
 const nodos = [
@@ -12,18 +15,27 @@ const nodos = [
   { red: 'youtube', x: 94, y: 10, a: [87, 54] },
   { red: 'whatsapp', x: 5, y: 93, a: [13, 50] },
   { red: 'facebook', x: 95, y: 93, a: [87, 54] },
-];
+].map((n) => {
+  const propio = n.red === 'whatsapp' ? wa() : sitio.redes[n.red];
+  const nombre = iconos[n.red].nombre;
+  return {
+    ...n,
+    enlace: propio || sitio.redes.instagram,
+    texto: propio ? `${nombre} de ${sitio.nombre}` : `${nombre} (por ahora, nuestro Instagram)`,
+  };
+});
 ---
-<div class="conex" aria-hidden="true">
-  <svg class="conex-lineas" viewBox="0 0 100 100" preserveAspectRatio="none">
+<div class="conex">
+  <svg class="conex-lineas" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
     {nodos.map((n, i) => (
       <line x1={n.x} y1={n.y} x2={n.a[0]} y2={n.a[1]} style={`--i:${i}`} vector-effect="non-scaling-stroke" />
     ))}
   </svg>
   {nodos.map((n, i) => (
-    <span class="conex-nodo" style={`left:${n.x}%;top:${n.y}%;--i:${i}`}>
-      <svg viewBox="0 0 24 24"><path d={iconos[n.red].d} /></svg>
-    </span>
+    <a class="conex-nodo" href={n.enlace} target="_blank" rel="noopener" title={n.texto} aria-label={n.texto}
+       data-red={n.red} style={`left:${n.x}%;top:${n.y}%;--i:${i}`}>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d={iconos[n.red].d} /></svg>
+    </a>
   ))}
 </div>
 
@@ -33,8 +45,11 @@ const nodos = [
   .conex-lineas line{stroke:var(--cyan);stroke-width:1.5;stroke-dasharray:3 6;opacity:.28;
     animation:conex-flujo 1.6s linear infinite;transition:opacity .4s}
   .conex-nodo{position:absolute;width:38px;height:38px;margin:-19px 0 0 -19px;border-radius:50%;display:grid;place-items:center;
-    background:rgba(16,18,43,.85);border:1px solid rgba(25,224,230,.35);opacity:.5;
-    animation:conex-flota 5s ease-in-out infinite;animation-delay:calc(var(--i) * -1s);transition:opacity .4s,border-color .4s,box-shadow .4s}
+    background:rgba(16,18,43,.85);border:1px solid rgba(25,224,230,.35);opacity:.85;pointer-events:auto;
+    animation:conex-flota 5s ease-in-out infinite;animation-delay:calc(var(--i) * -1s);transition:opacity .4s,border-color .4s,box-shadow .4s,scale .2s}
+  /* Zona de toque más grande que el círculo, para el celular */
+  .conex-nodo::after{content:"";position:absolute;inset:-7px;border-radius:50%}
+  .conex-nodo:hover,.conex-nodo:focus-visible{scale:1.18}
   .conex-lineas line:nth-child(even){stroke:var(--pink)}
   .conex-nodo svg{width:17px;height:17px;fill:var(--cyan)}
   .conex-nodo:nth-of-type(even) svg{fill:var(--pink)}

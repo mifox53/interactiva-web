@@ -149,9 +149,10 @@ animaciones en su equipo le aparece quieto, salvo que haya puesto a andar el cin
 
 - Las redes de la emisora salen en el pie, con su ícono, desde `sitio.json` → `redes`. Las que
   estén vacías no aparecen.
-- En la portada, alrededor de los artistas, hay un adorno con íconos de redes unidos con líneas.
-  Es solo decorativo (no lleva enlaces): en reposo se ve suave y se enciende al cargar la página y
-  al pasar el mouse por los artistas. Los íconos vienen de Simple Icons (licencia CC0), en
+- En la portada, alrededor de los artistas, hay íconos de redes unidos con líneas que se encienden
+  al cargar la página y al pasar el mouse por los artistas. Cada ícono abre su red, con los mismos
+  enlaces de `sitio.json`. Si una red está vacía (hoy Facebook y TikTok), su ícono lleva al Instagram;
+  al llenarla, el ícono pasa a la red correcta y la red aparece también en el pie. Los íconos vienen de Simple Icons (licencia CC0), en
   `src/lib/iconos.js`.
 
 ## Kit para anunciantes
