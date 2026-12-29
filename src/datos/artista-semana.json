@@ -50,27 +50,39 @@
       "motivo": "Semana especial del artista iNteractivo · Marathon MP4"
     },
     {
-      "artista": "karolina-con-k",
+      "artista": "eduardo-castro",
       "desde": "2027-01-04",
       "hasta": "2027-01-10",
       "motivo": "Semana especial del artista iNteractivo · Marathon MP4"
     },
     {
-      "artista": "desorden-publico",
+      "artista": "alquimia-la-sonora-del-xxi",
       "desde": "2027-01-11",
       "hasta": "2027-01-17",
       "motivo": "Semana especial del artista iNteractivo · Marathon MP4"
     },
     {
-      "artista": "magic-juan",
+      "artista": "karolina-con-k",
       "desde": "2027-01-18",
       "hasta": "2027-01-24",
       "motivo": "Semana especial del artista iNteractivo · Marathon MP4"
     },
     {
-      "artista": "grupo-niche",
+      "artista": "desorden-publico",
       "desde": "2027-01-25",
       "hasta": "2027-01-31",
+      "motivo": "Semana especial del artista iNteractivo · Marathon MP4"
+    },
+    {
+      "artista": "magic-juan",
+      "desde": "2027-02-01",
+      "hasta": "2027-02-07",
+      "motivo": "Semana especial del artista iNteractivo · Marathon MP4"
+    },
+    {
+      "artista": "grupo-niche",
+      "desde": "2027-02-08",
+      "hasta": "2027-02-14",
       "motivo": "Semana especial del artista iNteractivo · Marathon MP4"
     }
   ]
