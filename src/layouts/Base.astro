@@ -96,7 +96,7 @@ const menu = [
     // --- Patrocinantes: vigencia por fechas y rotación ---
     const hoy = new Date().toISOString().slice(0, 10);
     const vigente = (el) => (!el.dataset.desde || el.dataset.desde <= hoy) && (!el.dataset.hasta || el.dataset.hasta >= hoy);
-    document.querySelectorAll('[data-desde]').forEach((el) => { if (!vigente(el)) el.remove(); });
+    document.querySelectorAll('[data-desde],[data-hasta]').forEach((el) => { if (!vigente(el)) el.remove(); });
     document.querySelectorAll('[data-espacio]').forEach((esp) => {
       const items = [...esp.querySelectorAll('[data-patrocinante]')];
       const libre = esp.querySelector('[data-libre]');

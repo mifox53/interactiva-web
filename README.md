@@ -21,7 +21,7 @@ para cambiar algo casi siempre se toca **un solo archivo pequeño**.
 | Eventos y saludos | un archivo `.md` por evento en `src/contenido/eventos/` |
 | Vitrina (videos de emprendedores) | se llena sola desde Instagram; ver sección Vitrina |
 | Texto de "Nosotros" | `src/datos/sitio.json` → `nosotros` |
-| Marca de agua de la portada (dibujo de fondo, letrero con título, nombre y frase, foto opcional, fechas) | `src/datos/marca-agua.json` |
+| Marca de agua de la portada (dibujo de fondo, letrero con logo, título, nombre y frase, foto opcional, fechas) | `src/datos/marca-agua.json` |
 | Planes y formulario de anunciantes | `src/pages/anunciate.astro` |
 | Kit para anunciantes: cifras, paquetes y precios (página `/anunciantes/`) | `src/datos/kit.json` |
 | Analítica (visitas y clics) | `src/datos/sitio.json` → `analitica.goatcounter` |
@@ -151,7 +151,7 @@ animaciones en su equipo le aparece quieto, salvo que haya puesto a andar el cin
   estén vacías no aparecen.
 - En la portada, alrededor de los artistas, hay íconos de redes unidos con líneas que se encienden
   al cargar la página y al pasar el mouse por los artistas. Cada ícono abre su red, con los mismos
-  enlaces de `sitio.json`. Si una red está vacía (hoy Facebook y TikTok), su ícono lleva al Instagram;
+  enlaces de `sitio.json`. Si una red está vacía (hoy Facebook), su ícono lleva al Instagram;
   al llenarla, el ícono pasa a la red correcta y la red aparece también en el pie. Los íconos vienen de Simple Icons (licencia CC0), en
   `src/lib/iconos.js`.
 
