@@ -22,7 +22,7 @@
     "stream": "https://interactiva.duckdns.org/live",
     "estado": "https://interactiva.duckdns.org/status-json.xsl",
     "paginaAlterna": "https://interactiva.duckdns.org/live",
-    "ocultar": ["publicidad", "cuña", "cuñas", "comercial", "spot", "promo", "jingle", "identificación", "interactiva"]
+    "ocultar": ["publicidad", "cuña", "cuñas", "comercial", "spot", "promo", "jingle", "identificación", "interactiva", "sweeper", "sweepers", "sweper", "swper", "separador", "la radio de los artistas", "disponible el"]
   },
   "mascota": {
     "activo": true,

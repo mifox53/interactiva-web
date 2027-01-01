@@ -17,11 +17,17 @@ function arreglarLetras(t) {
 // Devuelve { texto, artista, titulo } o null si no hay canción que mostrar (publicidad, cuñas, vacío).
 // `ocultar`: palabras que, si aparecen, significan que no es una canción (sitio.json -> reproductor.ocultar).
 export function leerCancion(crudo, ocultar = []) {
-  const texto = arreglarLetras(String(crudo ?? ''))
+  const sinSobras = arreglarLetras(String(crudo ?? ''))
     .replace(/^.*[\\/](?=[^\\/]+\.(mp3|wav|flac|m4a|ogg|wma|aac)$)/i, '') // ruta del archivo
     .replace(/\.(mp3|wav|flac|m4a|ogg|wma|aac)$/i, '')
     .replace(/_+/g, ' ')
     .replace(/^\s*\d{1,3}\s*[-.)]+\s*/, '') // número de pista
+    .replace(/[\s-]*\bAUD-\d{6,8}-WA\d+\b/gi, '') // audio guardado de WhatsApp
+    // "(Video Oficial)", "[Official Audio]", "(320 kbps)": sobras de la descarga
+    .replace(/\s*[([](?=[^)\]]*(?:\boficial\b|\bofficial\b|\bkbps\b|\blyrics?\b|\bletra\b|\bvideo ?clip\b))[^)\]]*[)\]]/gi, '')
+    .replace(/\?{2,}/g, ' ');
+  // "sandro-silva-innocente": todo pegado con guiones, sin espacios
+  const texto = (/^[^\s-]+(-[^\s-]+){2,}$/.test(sinSobras.trim()) ? sinSobras.replace(/-/g, ' ') : sinSobras)
     .replace(/\s+/g, ' ')
     .replace(/^[\s\-–—]+|[\s\-–—]+$/g, '');
   if (!/\p{L}/u.test(texto) || /^(unknown|untitled|sin t[ií]tulo|live broadcast)$/i.test(texto)) return null;
