@@ -43,7 +43,7 @@
       ],
       "desde": "",
       "hasta": "",
-      "activo": true,
+      "activo": false,
       "lema": "",
       "direccion": "",
       "video": ""
