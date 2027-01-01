@@ -21,7 +21,8 @@
   "reproductor": {
     "stream": "https://interactiva.duckdns.org/live",
     "estado": "https://interactiva.duckdns.org/status-json.xsl",
-    "paginaAlterna": "https://interactiva.duckdns.org/live"
+    "paginaAlterna": "https://interactiva.duckdns.org/live",
+    "ocultar": ["publicidad", "cuña", "cuñas", "comercial", "spot", "promo", "jingle", "identificación", "interactiva"]
   },
   "mascota": {
     "activo": true,

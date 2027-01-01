@@ -1,16 +1,20 @@
 ---
 // Barra fija con la radio en vivo: reproductor propio sobre el stream Icecast de la emisora.
 // La URL del stream y la del estado están en src/datos/sitio.json -> reproductor.
+// Cuando la emisora manda el nombre de la canción, la barra dice «Suena ahora». Si el artista está en
+// la página, sale su foto y el nombre lleva a su ficha (en otra pestaña, para no cortar la radio).
+// Lo que tenga una palabra de `reproductor.ocultar` (publicidad, cuñas) no se muestra.
 import sitio from '../datos/sitio.json';
 const r = sitio.reproductor;
 ---
-<div class="dock" id="en-vivo" data-stream={r.stream} data-estado={r.estado}>
+<div class="dock" id="en-vivo" data-stream={r.stream} data-estado={r.estado} data-ocultar={JSON.stringify(r.ocultar ?? [])}>
   <div class="dock-info"><span class="punto"></span><div><strong>En vivo</strong><small>{sitio.nombre}</small></div></div>
   <div class="dock-player">
     <button class="dock-play" type="button" aria-label="Reproducir la radio" title="Reproducir">
       <svg class="ico-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
       <svg class="ico-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5h4v14H6zm8 0h4v14h-4z"/></svg>
     </button>
+    <img class="dock-foto" alt="" width="40" height="40" hidden>
     <div class="dock-texto">
       <span class="dock-estado">Pulsa play para escuchar</span>
       <span class="dock-tema" aria-live="polite"></span>
@@ -33,7 +37,6 @@ const r = sitio.reproductor;
   const audio = dock.querySelector('audio');
   const boton = dock.querySelector('.dock-play');
   const estado = dock.querySelector('.dock-estado');
-  const tema = dock.querySelector('.dock-tema');
   const vol = dock.querySelector('.dock-vol input');
 
   let volGuardado = null;
@@ -45,7 +48,15 @@ const r = sitio.reproductor;
     try { localStorage.setItem('radio-vol', vol.value); } catch (e) {}
   });
 
-  const poner = (txt, modo) => { estado.textContent = txt; dock.dataset.modo = modo || ''; };
+  let base = estado.textContent;
+  const pintar = () => {
+    const modo = dock.dataset.modo || '';
+    const conTema = dock.classList.contains('con-tema') && (modo === '' || modo === 'sonando');
+    estado.textContent = conTema ? (modo ? 'Suena ahora' : 'Suena ahora · pulsa play') : base;
+  };
+  const poner = (txt, modo) => { base = txt; dock.dataset.modo = modo || ''; pintar(); };
+  dock.addEventListener('radio:pintar', pintar);
+  const avisarTema = (titulo) => dock.dispatchEvent(new CustomEvent('radio:tema', { detail: titulo }));
 
   function reproducir() {
     // Se vuelve a cargar el stream en cada play para engancharse al directo y no a un buffer viejo.
@@ -84,16 +95,68 @@ const r = sitio.reproductor;
       if (fuentes && !Array.isArray(fuentes)) fuentes = [fuentes];
       const viva = (fuentes && fuentes.find(s => (s.listenurl || '').endsWith('/live'))) || (fuentes && fuentes[0]);
       if (!viva) {
-        tema.textContent = '';
+        avisarTema('');
         if (audio.paused) poner('Fuera del aire por ahora', 'fuera');
         return;
       }
-      const titulo = viva.title || viva.artist || '';
-      tema.textContent = titulo && !/live broadcast/i.test(titulo) ? '♪ ' + titulo : '';
+      avisarTema([viva.artist, viva.title].filter(Boolean).join(' - '));
       if (audio.paused && dock.dataset.modo !== 'error') poner('Pulsa play para escuchar', '');
     } catch (e) { /* sin estado no pasa nada: el play sigue funcionando */ }
   }
-  actualizarEstado();
+  // Se pide al terminar de cargar, cuando el otro script ya está escuchando
+  addEventListener('load', actualizarEstado);
   setInterval(actualizarEstado, 20000);
 })();
+</script>
+
+<script>
+  import { leerCancion, clavesArtista } from '../lib/cancion.js';
+
+  const dock = document.getElementById('en-vivo');
+  if (dock) {
+    const tema = dock.querySelector<HTMLElement>('.dock-tema')!;
+    const foto = dock.querySelector<HTMLImageElement>('.dock-foto')!;
+    const ocultar = JSON.parse(dock.dataset.ocultar || '[]');
+    type Ficha = { nombre: string; claves: string[]; foto: string; pagina: string };
+    let fichas: Promise<Ficha[]> | undefined;
+    let actual: string | null = null;
+
+    dock.addEventListener('radio:tema', async (e) => {
+      const crudo = (e as CustomEvent<string>).detail;
+      if (crudo === actual) return;
+      actual = crudo;
+      const c = leerCancion(crudo, ocultar);
+      let ficha: Ficha | undefined;
+      if (c?.artista) {
+        fichas ??= fetch('/suena.json').then((r) => (r.ok ? r.json() : [])).catch(() => []);
+        const suyas = clavesArtista(c.artista);
+        // Primero el nombre completo; si no, cualquiera de los que cantan
+        for (const clave of suyas) if ((ficha = (await fichas).find((f) => f.claves.includes(clave)))) break;
+        if (crudo !== actual) return; // cambió la canción mientras se buscaba
+      }
+      const texto = document.createElement(ficha ? 'a' : 'span');
+      texto.textContent = c?.texto ?? '';
+      if (texto instanceof HTMLAnchorElement && ficha) {
+        texto.href = ficha.pagina; texto.target = '_blank'; texto.rel = 'noopener';
+        texto.title = `Ver a ${ficha.nombre}`;
+      }
+      tema.replaceChildren(...(c ? [texto] : []));
+      foto.hidden = !ficha?.foto;
+      if (ficha?.foto) foto.src = ficha.foto;
+      dock.classList.toggle('con-tema', Boolean(c));
+      dock.dispatchEvent(new Event('radio:pintar'));
+      // Si no cabe, el nombre va y viene despacio
+      const sobra = c ? texto.scrollWidth - tema.clientWidth : 0;
+      tema.classList.toggle('largo', sobra > 2);
+      tema.style.setProperty('--sobra', `${-sobra}px`);
+      tema.style.setProperty('--dura', `${Math.max(6, sobra / 14)}s`);
+      // Pantalla bloqueada del teléfono y controles del equipo
+      if ('mediaSession' in navigator) {
+        navigator.mediaSession.metadata = c ? new MediaMetadata({
+          title: c.titulo, artist: c.artista || dock.querySelector('.dock-info small')?.textContent || '',
+          artwork: ficha?.foto ? [{ src: ficha.foto }] : [],
+        }) : null;
+      }
+    });
+  }
 </script>

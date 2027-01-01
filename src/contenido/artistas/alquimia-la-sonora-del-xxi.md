@@ -1,5 +1,6 @@
 ---
 nombre: Alquimia La Sonora del XXI
+alias: [Alquimia, Alquimia La Sonora]
 tipo: internacional
 genero: Salsa
 foto: /img/artistas/alquimia-la-sonora-del-xxi.jpg

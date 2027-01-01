@@ -149,6 +149,11 @@ animaciones en su equipo le aparece quieto, salvo que haya puesto a andar el cin
 
 - Las redes de la emisora salen en el pie, con su ícono, desde `sitio.json` → `redes`. Las que
   estén vacías no aparecen.
+- La barra del reproductor dice «Suena ahora» con la canción cuando la emisora la manda junto con el
+  audio (BUTT la lee del archivo de texto del programa de música). Si el artista está en la página,
+  sale su foto y el nombre abre su ficha. Las palabras de `reproductor.ocultar` en `sitio.json`
+  (publicidad, cuña, jingle…) evitan que se muestren los anuncios. Si un artista viene con otro nombre
+  en las canciones, se agrega en `alias` en su ficha: `alias: [Alquimia]`.
 - En la portada, alrededor de los artistas, hay íconos de redes unidos con líneas que se encienden
   al cargar la página y al pasar el mouse por los artistas. Cada ícono abre su red, con los mismos
   enlaces de `sitio.json`. Si una red está vacía (hoy Facebook), su ícono lleva al Instagram;

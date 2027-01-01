@@ -244,6 +244,17 @@ footer{margin-top:56px;border-top:1px solid var(--line);padding:32px 0 24px}
 .dock[data-modo="error"] .dock-estado,.dock[data-modo="fuera"] .dock-estado{color:var(--pink)}
 .dock-tema{font-size:.74rem;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .dock-tema:empty{display:none}
+.dock-foto{flex:none;width:40px;height:40px;border-radius:10px;object-fit:cover;object-position:top}
+/* Con canción: el nombre manda y el estado pasa a ser el letrerito de arriba */
+.dock.con-tema .dock-player{width:min(560px,100%)}
+.dock.con-tema .dock-tema{font-size:.9rem;font-weight:700;color:var(--txt)}
+.dock.con-tema:is([data-modo=""],:not([data-modo]),[data-modo="sonando"]) .dock-estado{font-size:.66rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--cyan)}
+.dock-tema>*{display:inline-block}
+.dock-tema a:hover{text-decoration:underline;text-underline-offset:3px}
+.dock-tema.largo{text-overflow:clip}
+.dock-tema.largo>*{animation:tema-pasa var(--dura,8s) ease-in-out infinite alternate}
+.dock-tema.largo:hover>*{animation-play-state:paused}
+@keyframes tema-pasa{0%,15%{transform:none}85%,100%{transform:translateX(var(--sobra))}}
 .dock-vol{display:flex;align-items:center;gap:6px;flex:none}
 .dock-vol svg{width:18px;height:18px;fill:var(--mut)}
 .dock-vol input{width:84px;accent-color:var(--cyan);cursor:pointer}

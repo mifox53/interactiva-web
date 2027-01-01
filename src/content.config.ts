@@ -40,6 +40,8 @@ const artistas = defineCollection({
   loader: glob({ pattern: '**/[^_]*.md', base: './src/contenido/artistas' }),
   schema: z.object({
     nombre: z.string(),
+    // Otros nombres con los que puede venir en las canciones ("Alquimia"). Sirve para reconocerlo cuando suena en la radio.
+    alias: z.array(z.string()).default([]),
     tipo: z.enum(['local', 'internacional']).optional(),
     // Género musical, libre: "Salsa", "Merengue", "Música llanera"... Sirve para filtrar en /artistas/
     genero: z.string().optional(),
